@@ -44,10 +44,13 @@ fun parsePlan(json: String): Plan? = runCatching {
     Plan(
         maxHr = o.optInt("maxHr", 190),
         restHr = o.optInt("restHr", 60),
-        sessions = (0 until ss.length()).map { i ->
-            val s = ss.getJSONObject(i)
-            val its = s.getJSONArray("items")
-            Session(
+        sessions = (0 until ss.length()).map { i -> parseSession(ss.getJSONObject(i)) },
+    )
+}.getOrNull()
+
+fun parseSession(s: JSONObject): Session {
+    val its = s.getJSONArray("items")
+    return Session(
                 date = s.getString("date"),
                 name = s.getString("name"),
                 deload = s.optBoolean("deload"),
@@ -85,10 +88,39 @@ fun parsePlan(json: String): Plan? = runCatching {
                         }.orEmpty(),
                     )
                 },
-            )
-        },
     )
-}.getOrNull()
+}
+
+/** Gegenstück zu [parseSession], gleiche Schlüssel wie vom Handy: damit ein laufendes Training einen Neustart übersteht. */
+fun Session.toJson(): JSONObject = JSONObject()
+    .put("date", date).put("name", name).put("deload", deload)
+    .put(
+        "items",
+        JSONArray(
+            items.map { x ->
+                JSONObject().put("id", x.id).put("n", x.name).put("cardio", x.cardio).put("txt", x.text)
+                    .put("sets", x.sets).put("reps", x.reps).put("rest", x.restSec).put("w", x.weight)
+                    .put("uni", x.unilateral).put("bw", x.bodyweight).put("step", x.step).put("sec", x.timed)
+                    .put("warm", JSONArray(x.warmSets.map { (w, r) -> JSONObject().put("w", w).put("r", r) }))
+            },
+        ),
+    )
+    .apply {
+        warm?.let { w ->
+            put(
+                "warm",
+                JSONObject().put("min", w.minutes).put(
+                    "types",
+                    JSONArray(
+                        w.types.map { t ->
+                            JSONObject().put("k", t.key).put("n", t.name).put("on", t.on)
+                                .put("steps", JSONArray(t.steps.map { (n, d) -> JSONObject().put("n", n).put("d", d) }))
+                        },
+                    ),
+                ),
+            )
+        }
+    }
 
 /** "6–10" → 10, "30–60 s" → 60: das obere Ende ist das Ziel der Doppelprogression. */
 fun targetReps(reps: String): Int = Regex("\\d+").findAll(reps).lastOrNull()?.value?.toIntOrNull() ?: 10
@@ -109,7 +141,7 @@ fun hrZone(hr: Int, plan: Plan?): Int {
 }
 
 /** Ein laufendes Training auf der Uhr. */
-class Run(val session: Session) {
+class Run(val session: Session, val startedAt: Long = System.currentTimeMillis()) {
     var index by mutableIntStateOf(0)
     var setNo by mutableIntStateOf(1)
     var weight by mutableDoubleStateOf(0.0)
@@ -173,7 +205,9 @@ class Run(val session: Session) {
     var version by mutableIntStateOf(0)
     /** Stoppuhr einer Halteübung: Startzeit, 0 = läuft nicht */
     var holdStart by mutableLongStateOf(0L)
-    val startedAt = System.currentTimeMillis()
+    /** Letzte Änderung an den Sätzen, für die Dauer beim nachträglichen Speichern */
+    var lastAt = startedAt
+        private set
     /** Ende des letzten Satzes, für die tatsächliche Pause */
     private var lastSetEnd = 0L
     private var itemStartedAt = startedAt
@@ -243,6 +277,7 @@ class Run(val session: Session) {
         if (inWarmSet) {
             // Aufwärmsatz: zählt nicht als Arbeitssatz, keine Pause
             logs.getOrPut(it.id) { mutableListOf() }.add(JSONObject().put("w", weight).put("r", reps).put("t", "w"))
+            lastAt = now
             version++
             warmIdx++
             val n = it.warmSets.getOrNull(warmIdx)
@@ -259,6 +294,7 @@ class Run(val session: Session) {
         if (it.timed) o.put("sec", 1)
         if (it.unilateral) o.put("l", reps).put("rr", reps)
         logs.getOrPut(it.id) { mutableListOf() }.add(o)
+        lastAt = now
         version++
         if (setNo >= it.sets) {
             // Nicht gleich weiterspringen: Pause läuft, die nächste Übung startet erst auf «Los»
@@ -281,6 +317,7 @@ class Run(val session: Session) {
         val it = item ?: return
         val min = ((System.currentTimeMillis() - itemStartedAt) / 60_000).coerceAtLeast(1)
         logs.getOrPut(it.id) { mutableListOf() }.add(JSONObject().put("w", 0).put("r", 0).put("min", min))
+        lastAt = System.currentTimeMillis()
         version++
         next()
     }
@@ -343,6 +380,7 @@ class Run(val session: Session) {
             if (list.size > logs[id].orEmpty().size) { logs[id] = list.toMutableList(); changed = true }
         }
         if (!changed) return false
+        lastAt = System.currentTimeMillis()
         if (warmPhase && logs.isNotEmpty()) endWarmup(true)
         item?.let { cur -> if (complete(cur)) { val j = items.indexOfFirst { !complete(it) }; index = if (j < 0) items.size else j; restUntil = 0; waiting = false } }
         prepare()
@@ -357,17 +395,54 @@ class Run(val session: Session) {
         return JSONObject().put("date", session.date).put("src", "watch").put("t", System.currentTimeMillis()).put("t0", startedAt).put("sets", sets)
     }
 
-    fun toJson(hrAvg: Int, hrMax: Int, kcal: Int = 0): JSONObject {
+    /** Hat dieses Training Sätze, die in [remote] fehlen? [deleted] = auf dem Handy bewusst entfernte Übungen */
+    fun hasMoreThan(remote: JSONObject?, deleted: Set<String>): Boolean =
+        logs.any { (id, list) -> id !in deleted && list.size > (remote?.optJSONArray(id)?.length() ?: 0) }
+
+    /** Alles, was es braucht, um nach einem Neustart der App genau hier weiterzumachen */
+    fun toStore(): JSONObject = JSONObject()
+        .put("session", session.toJson())
+        .put("order", JSONArray(items.map { it.id }))
+        .put("startedAt", startedAt).put("lastAt", lastAt)
+        .put("index", index).put("warmPhase", warmPhase).put("warmSec", warmSec)
+        .put("logs", JSONObject().also { o -> logs.forEach { (id, l) -> o.put(id, JSONArray(l)) } })
+
+    fun toJson(hrAvg: Int, hrMax: Int, kcal: Int = 0, endAt: Long = System.currentTimeMillis()): JSONObject {
         val sets = JSONObject()
         logs.forEach { (id, list) -> sets.put(id, JSONArray(list)) }
         val o = JSONObject()
             .put("date", session.date)
-            .put("at", java.time.Instant.now().toString())
-            .put("min", ((System.currentTimeMillis() - startedAt) / 60_000).coerceAtLeast(1))
+            .put("at", java.time.Instant.ofEpochMilli(endAt).toString())
+            .put("min", ((endAt - startedAt) / 60_000).coerceAtLeast(1))
             .put("sets", sets)
         if (hrMax > 0) o.put("hr", JSONObject().put("avg", hrAvg).put("max", hrMax))
         if (kcal > 0) o.put("kcal", kcal)
         if (warmSec >= 30) o.put("warm", warmSec)
         return o
+    }
+
+    companion object {
+        fun fromStore(json: String): Run? = runCatching {
+            val o = JSONObject(json)
+            val r = Run(parseSession(o.getJSONObject("session")), o.getLong("startedAt"))
+            val logs = o.getJSONObject("logs")
+            for (id in logs.keys()) {
+                val a = logs.getJSONArray(id)
+                r.logs[id] = (0 until a.length()).map { a.getJSONObject(it) }.toMutableList()
+            }
+            val order = o.optJSONArray("order")
+            if (order != null) {
+                val ids = (0 until order.length()).map { order.getString(it) }
+                val sorted = r.items.sortedBy { x -> ids.indexOf(x.id).let { if (it < 0) Int.MAX_VALUE else it } }
+                r.items.clear()
+                r.items.addAll(sorted)
+            }
+            r.lastAt = o.optLong("lastAt", r.startedAt)
+            r.warmPhase = o.optBoolean("warmPhase")
+            r.warmSec = o.optLong("warmSec")
+            r.index = o.optInt("index").coerceIn(0, r.items.size)
+            r.prepare()
+            r
+        }.getOrNull()
     }
 }

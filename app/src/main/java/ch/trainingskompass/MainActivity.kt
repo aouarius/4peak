@@ -197,7 +197,10 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     pageReady = true
                     startupHealth()
                     pullWatchLogs()
+                    pullLeftover()
                     pullLive()
+                    pullMotion()
+                    deliverMotionSets()
                     deliverStart()
                 }
             }
@@ -290,6 +293,45 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         }
     }
 
+    /**
+     * Beim Start: die letzten Live-Stände beider Geräte. Wurde ein Training nie beendet, liegen seine Sätze noch hier
+     * und die Seite speichert sie nachträglich.
+     */
+    private fun pullLeftover() {
+        lifecycleScope.launch {
+            val arr = JSONArray()
+            runCatching {
+                val buffer = dataClient.dataItems.await()
+                try {
+                    buffer.filter { it.uri.path == LIVE_WATCH || it.uri.path == LIVE_PHONE }
+                        .mapNotNull { DataMapItem.fromDataItem(it).dataMap.getString("json") }
+                        .forEach { j -> runCatching { arr.put(JSONObject(j)) } }
+                } finally {
+                    buffer.release()
+                }
+            }
+            if (arr.length() > 0) web.evaluateJavascript("window.onLiveLeftover && window.onLiveLeftover($arr)", null)
+        }
+    }
+
+    /** Kopfzeilen der Messdateien (Übung, Gewicht, Wiederholungen, Zeit): damit lassen sich verlorene Trainings zurückholen. */
+    private fun deliverMotionSets() {
+        lifecycleScope.launch {
+            val arr = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val out = JSONArray()
+                val head = Regex("# ex=(\\S+) logged=(\\d+) counted=(\\d+) w=([\\d.]+)")
+                for (f in motionFiles()) runCatching {
+                    val line = java.util.zip.GZIPInputStream(f.inputStream()).bufferedReader().use { it.readLine() } ?: return@runCatching
+                    val m = head.find(line) ?: return@runCatching
+                    val (ex, r, c, w) = m.destructured
+                    out.put(JSONObject().put("t", f.name.substringBefore('_').toLong()).put("ex", ex).put("r", r.toInt()).put("c", c.toInt()).put("w", w.toDouble()))
+                }
+                out
+            }
+            if (arr.length() > 0) web.evaluateJavascript("window.onMotionSets && window.onMotionSets($arr)", null)
+        }
+    }
+
     /** Bewegungsdaten der Uhr (gepackte CSV je Satz) abholen, in filesDir/motion ablegen und den Eintrag löschen. */
     private fun pullMotion() {
         lifecycleScope.launch {
@@ -314,7 +356,10 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 }.isSuccess
                 if (ok) { n++; runCatching { dataClient.deleteDataItems(uri).await() } }
             }
-            if (n > 0 && pageReady) web.evaluateJavascript("window.onMotionCount && window.onMotionCount(${motionFiles().size})", null)
+            if (n > 0 && pageReady) {
+                web.evaluateJavascript("window.onMotionCount && window.onMotionCount(${motionFiles().size})", null)
+                deliverMotionSets()
+            }
         }
     }
 
@@ -359,7 +404,10 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             if (found.isEmpty()) return@launch
 
             val arr = JSONArray()
-            found.forEach { (_, json) -> runCatching { arr.put(JSONObject(json)) } }
+            found.forEach { (_, json) ->
+                runCatching { arr.put(JSONObject(json)) }
+                StateStore.keepLog(this@MainActivity, json)
+            }
             web.evaluateJavascript("window.onWatchSessions ? window.onWatchSessions($arr) : null") { result ->
                 // Nur löschen, wenn die Seite die Daten angenommen hat
                 if (result != null && result != "null") {
@@ -417,6 +465,13 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     }
 
     inner class Bridge {
+        /** Alle Daten der Seite sofort auf die Platte schreiben; true = sicher gespeichert */
+        @JavascriptInterface
+        fun saveState(json: String): Boolean = StateStore.save(applicationContext, json)
+
+        @JavascriptInterface
+        fun loadState(): String? = StateStore.load(applicationContext)
+
         @JavascriptInterface
         fun sendToWatch(json: String) {
             val request = PutDataMapRequest.create(PLAN_PATH).apply {

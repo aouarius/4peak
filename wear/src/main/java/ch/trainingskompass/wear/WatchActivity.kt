@@ -149,10 +149,11 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         runCatching { lifecycle.addObserver(ambientObserver) }
         doneDates = Store.done(this)
         plan = Store.plan(this)
+        restoreRun()
         if (savedInstanceState == null) pendingStart = intent.getStringExtra(EXTRA_START)
         startPending()
         lifecycleScope.launch { loadPlanFromDataLayer() }
-        lifecycleScope.launch { sendMotion() }
+        lifecycleScope.launch { flushPending(); sendMotion() }
         if (pendingStart == null) runCatching { setupPassive() }
         Passive.send(this, force = true)
         // Ende vom Handy, auch wenn die App gerade im Hintergrund war (kommt über PlanListenerService)
@@ -198,7 +199,18 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         super.onResume()
         runCatching { dataClient.addListener(this) }
         // Was das Handy geschickt hat, während die App nicht vorne war (z. B. Training dort beendet)
-        lifecycleScope.launch { pullLivePhone() }
+        lifecycleScope.launch { pullLivePhone(); flushPending() }
+    }
+
+    override fun onStop() {
+        // Fertig trainiert, aber nicht auf «Speichern» getippt: beim Verlassen der App selbst speichern
+        val r = run
+        if (r != null && r.finished && r.logs.isNotEmpty()) {
+            queueRun(r)
+            closeRun()
+            lifecycleScope.launch { announceSaved(r.session.date); flushPending(); sendMotion() }
+        }
+        super.onStop()
     }
 
     override fun onPause() {
@@ -270,19 +282,22 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         if (date.isEmpty() || System.currentTimeMillis() - o.optLong("t") > 6 * 3600_000L) return
         val r = run
         if (o.optBoolean("end")) {
-            if (r != null && r.session.date == date) {
+            if (r != null && endsRun(o)) {
                 // Auf dem Handy gespeichert: gilt als erledigt. Verworfen: Training bleibt offen.
                 if (o.optBoolean("saved", true)) {
+                    // Sätze, die nur die Uhr kennt, nachreichen; das Handy führt beide Stände zusammen
+                    val del = o.optJSONArray("del")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() }.orEmpty()
+                    if (r.hasMoreThan(null, del)) { queueRun(r); lifecycleScope.launch { flushPending() } }
                     doneDates = doneDates + date
                     Store.saveDone(this, doneDates)
-                }
+                } else Store.setDiscarded(this, date)
                 closeRun()
                 // Eigenen letzten Stand überschreiben, damit das Handy ihn nicht erneut als laufendes Training liest
                 lifecycleScope.launch { publishLive(JSONObject().put("date", date).put("src", "watch").put("t", System.currentTimeMillis()).put("end", true)) }
             }
             return
         }
-        if (date in doneDates) return
+        if (date in doneDates || o.optLong("t0") < Store.discardedAt(this, date)) return
         if (r == null) {
             val s = plan?.sessions?.firstOrNull { it.date == date } ?: return
             startRun(s)
@@ -302,10 +317,30 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
     private fun sensorsGranted() = granted(Manifest.permission.BODY_SENSORS) || granted(Manifest.permission.ACTIVITY_RECOGNITION)
 
-    private fun startRun(s: Session) {
-        run = Run(s)
+    /** Nach Absturz oder Neustart: laufendes Training fortsetzen. Liegt es zu lange zurück, gemachte Sätze speichern. */
+    private fun restoreRun() {
+        if (run != null) return
+        val r = Store.loadRun(this) ?: return
+        when {
+            r.session.date in doneDates -> Store.clearRun(this)
+            System.currentTimeMillis() - r.lastAt < RESUME_MS -> attach(r)
+            else -> {
+                if (r.logs.isNotEmpty()) queueRun(r)
+                Store.clearRun(this)
+            }
+        }
+    }
+
+    private fun startRun(s: Session) = attach(Run(s))
+
+    private fun attach(r: Run) {
+        val s = r.session
+        run = r
         runDate = s.date
+        runStart = r.startedAt
+        Store.saveRun(this, r)
         Motion.start(this)
+        if (WorkoutService.active.value) return
         val wanted = buildList {
             add(Manifest.permission.BODY_SENSORS)
             add(Manifest.permission.ACTIVITY_RECOGNITION)
@@ -324,20 +359,38 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private fun closeRun() {
         run = null
         runDate = null
+        Store.clearRun(this)
         Motion.stop()
         WorkoutService.stop(this)
     }
 
-    /** Speichert das Training als Data-Layer-Eintrag. Er erreicht das Handy, sobald es verbunden ist. */
-    private suspend fun sendRun(r: Run) {
-        val json = r.toJson(WorkoutService.hrAvg, WorkoutService.hrMax, WorkoutService.kcal.value).toString()
-        val request = PutDataMapRequest.create("/log/${r.session.date}/${System.currentTimeMillis()}").apply {
-            dataMap.putString("json", json)
-        }.asPutDataRequest().setUrgent()
-        runCatching { dataClient.putDataItem(request).await() }
-        publishLive(JSONObject().put("date", r.session.date).put("src", "watch").put("t", System.currentTimeMillis()).put("end", true))
+    /** Training sofort auf der Uhr ablegen und als erledigt markieren. Ans Handy geht es mit [flushPending]. */
+    private fun queueRun(r: Run) {
+        val live = run === r
+        val json = r.toJson(
+            if (live) WorkoutService.hrAvg else 0, if (live) WorkoutService.hrMax else 0, if (live) WorkoutService.kcal.value else 0,
+            if (live) System.currentTimeMillis() else r.lastAt,
+        ).toString()
+        Store.addPending(this, "/log/${r.session.date}/${System.currentTimeMillis()}", json)
         doneDates = doneDates + r.session.date
         Store.saveDone(this, doneDates)
+    }
+
+    /** Abgelegte Trainings als Data-Layer-Einträge übergeben. Sie erreichen das Handy, sobald es verbunden ist. */
+    private suspend fun flushPending() {
+        for ((path, json) in Store.pending(this)) {
+            val request = PutDataMapRequest.create(path).apply { dataMap.putString("json", json) }.asPutDataRequest().setUrgent()
+            if (runCatching { dataClient.putDataItem(request).await() }.isSuccess) Store.removePending(this, path) else break
+        }
+    }
+
+    private suspend fun announceSaved(date: String) =
+        publishLive(JSONObject().put("date", date).put("src", "watch").put("t", System.currentTimeMillis()).put("end", true))
+
+    private suspend fun sendRun(r: Run) {
+        queueRun(r)
+        flushPending()
+        announceSaved(r.session.date)
         sendMotion()
     }
 
@@ -396,6 +449,8 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 val r = run
                 // Jeder neue Satz geht sofort ans Handy, damit die App dort auf dem gleichen Stand ist
                 if (r != null) LaunchedEffect(r, r.version) { publishLive(r.liveJson()) }
+                // und wird auf der Uhr gesichert, falls die App beendet wird
+                if (r != null) LaunchedEffect(r, r.version, r.index, r.warmPhase) { if (run === r) Store.saveRun(this@WatchActivity, r) }
                 // Pausenende ans Hintergrund-Training melden, damit es auch bei dunklem Bildschirm vibriert
                 if (r != null) LaunchedEffect(r.restUntil, r.warmUntil) { WorkoutService.rest(this@WatchActivity, maxOf(r.restUntil, r.warmUntil)) }
                 // Während des Aufwärmens den Puls beobachten und melden, sobald du warm bist
@@ -866,6 +921,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     @Composable
     private fun FinishScreen(r: Run) {
         var sending by remember { mutableStateOf(false) }
+        var sure by remember { mutableStateOf(false) }
         val minutes = ((System.currentTimeMillis() - r.startedAt) / 60_000).coerceAtLeast(1)
         ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
             item { Logo(22.dp) }
@@ -905,12 +961,15 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             item {
                 CompactChip(
                     onClick = {
+                        // Mit gemachten Sätzen erst nachfragen
+                        if (r.logs.isNotEmpty() && !sure) { sure = true; return@CompactChip }
                         // Verwerfen beendet das Training auch auf dem Handy (ohne zu speichern)
                         val d = r.session.date
                         lifecycleScope.launch { publishLive(JSONObject().put("date", d).put("src", "watch").put("t", System.currentTimeMillis()).put("end", true).put("discard", true)) }
+                        Store.setDiscarded(this@WatchActivity, d)
                         closeRun()
                     },
-                    label = { Text(if (r.logs.isEmpty()) "Zurück" else "Verwerfen") },
+                    label = { Text(if (r.logs.isEmpty()) "Zurück" else if (sure) "Wirklich verwerfen?" else "Verwerfen") },
                     colors = ChipDefaults.secondaryChipColors(),
                 )
             }
@@ -1055,5 +1114,16 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         val phoneLive = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
         /** Datum des laufenden Trainings (für den Hintergrund-Dienst) */
         @Volatile var runDate: String? = null
+        @Volatile var runStart = 0L
+        /** So lange nach dem letzten Satz lässt sich ein unterbrochenes Training fortsetzen */
+        private const val RESUME_MS = 4 * 3600_000L
+
+        /**
+         * Beendet diese Nachricht vom Handy das laufende Training? Nur wenn sie dazu gehört (nicht älter ist als der Start)
+         * und auf dem Handy wirklich gespeichert oder verworfen wurde.
+         */
+        fun endsRun(o: JSONObject): Boolean =
+            o.optBoolean("end") && o.optString("date") == runDate && o.optLong("t") >= runStart &&
+                (o.optBoolean("saved", true) || o.optBoolean("discard"))
     }
 }

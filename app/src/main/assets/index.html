@@ -523,6 +523,7 @@ a.chip{text-decoration:none;color:var(--ink)}
     <button role="tab" data-tab="profil">Ziele &amp; Profil</button>
   </nav>
 
+  <p class="note" id="saveerr" role="alert" hidden>Der Speicher ist voll. Neue Einträge werden gerade nicht gesichert. Lösche Fotos oder Apps und öffne 4Peak neu.</p>
   <main id="view"></main>
 </div>
   <nav class="bnav" id="bnav" aria-label="Hauptnavigation"></nav>
@@ -839,12 +840,20 @@ function normalize(x){const d=defaults(); const o=Object.assign(d,x); o.profile=
 function REMIND_DEF(){return {train:{on:false,t:"08:00"},supp:{on:false,t:"20:00"},food:{on:true,t:"19:30"}}}
 let state=defaults();
 const LS_KEY="trainingskompass.v1";
-try{const raw=localStorage.getItem(LS_KEY); if(raw) state=normalize(JSON.parse(raw));}catch(e){}
+/* Zwei Speicher: localStorage und (in der Android-App) eine Datei, die sofort auf die Platte geschrieben wird. Der neuere Stand gilt. */
+let loadedFrom="";
+(()=>{
+  const read=raw=>{try{const o=raw?JSON.parse(raw):null; return o&&typeof o==="object"&&o.profile?o:null}catch(e){return null}};
+  let a=null,b=null; try{a=read(localStorage.getItem(LS_KEY))}catch(e){}
+  try{b=window.TKNative&&typeof window.TKNative.loadState==="function"?read(window.TKNative.loadState()):null}catch(e){}
+  const x=a&&b?((b.savedAt||0)>(a.savedAt||0)?b:a):a||b;
+  if(x){loadedFrom=x===b?"datei":"web"; try{state=normalize(x)}catch(e){console.error(e)}}
+})();
 let ui={tab:"kalender",month:new Date(TODAY.getFullYear(),TODAY.getMonth(),1),sel:todayIso,exFilter:"",exEquip:"all",openEx:null,run:null,prodQ:"",prodBrand:"",summary:null,foodDay:todayIso};
 try{const t=localStorage.getItem(LS_KEY+".tab"); if(t) ui.tab=t;}catch(e){}
-/* Laufendes Training überlebt Zurück, Tab-Wechsel, Neuladen und das Schliessen der App (bis 18 h nach dem Start). */
+/* Laufendes Training überlebt Zurück, Tab-Wechsel, Neuladen und das Schliessen der App (bis 18 h nach dem Start, danach speichert es die App selbst, siehe closeOldRun). */
 const RUN_KEY=LS_KEY+".run";
-try{const r=JSON.parse(localStorage.getItem(RUN_KEY)||"null"); if(r&&r.date&&r.t0&&!r.edit&&Date.now()-r.t0<18*3600e3){ui.run=r; ui.tab="training"} else localStorage.removeItem(RUN_KEY)}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(RUN_KEY)||"null"); if(r&&r.date&&r.t0&&!r.edit){if(Date.now()-r.t0<18*3600e3){ui.run=r; ui.tab="training"} else ui.oldRun=r} else localStorage.removeItem(RUN_KEY)}catch(e){}
 let lastRunJ="";
 /* ---------- Live-Abgleich mit der Uhr: gleiches Training, gleiche Sätze auf beiden Geräten ---------- */
 let liveJ="", liveDate=null;
@@ -856,18 +865,60 @@ function liveSend(){
   if(!(NATIVE&&NATIVE.sendLive)) return;
   const r=ui.run;
   if(!r||r.edit){ // Training auf dem Handy beendet: Uhr beendet ihres auch
-    if(liveDate){markLiveEnd(liveDate); try{NATIVE.sendLive(JSON.stringify({date:liveDate,src:"phone",t:Date.now(),end:true,saved:!!state.done[liveDate]}))}catch(e){}}
-    liveDate=null; liveJ=""; return}
+    if(liveDate){markLiveEnd(liveDate); try{NATIVE.sendLive(JSON.stringify({date:liveDate,src:"phone",t:Date.now(),end:true,saved:!!state.done[liveDate],discard:!!ui.discarded,del:ui.lastDel||[]}))}catch(e){}}
+    liveDate=null; liveJ=""; ui.discarded=false; ui.lastDel=[]; return}
   liveDate=r.date;
   if(!r.rows) return;
   const sets=runLogs(r), j=JSON.stringify([r.date,sets]); if(j===liveJ) return;
   liveJ=j;
   try{NATIVE.sendLive(JSON.stringify({date:r.date,src:"phone",t:Date.now(),t0:r.t0,sets}))}catch(e){}
 }
+/* Ein Training darf nie durch einen kürzeren Stand ersetzt werden: pro Übung gewinnt die längere Satzliste. */
+function mergeSets(a,b){const o={...(a||{})}; for(const [id,l] of Object.entries(b||{})) if(Array.isArray(l)&&l.length>((o[id]||[]).length)) o[id]=l; return o}
+const setCount=sets=>Object.values(sets||{}).reduce((n,l)=>n+(Array.isArray(l)?l.length:0),0);
+function mergeDone(date,x){
+  const prev=state.done[date]; if(!prev){state.done[date]=x; return}
+  const o={...prev}; for(const [k,v] of Object.entries(x)) if(k!=="sets"&&k!=="auto"&&v!=null&&v!=="") o[k]=v;
+  if(!x.auto) delete o.auto;
+  o.sets=mergeSets(prev.sets,x.sets); state.done[date]=o;
+}
+function cleanSets(raw){const sets={}; for(const [id,a] of Object.entries(raw||{})) if(Array.isArray(a)){const l=a.filter(v=>v&&typeof v==="object").map(v=>{const o={w:Number(v.w)||0,r:Number(v.r)||0}; if(v.l!=null){o.l=Number(v.l)||0;o.rr=Number(v.rr)||0} if(v.min!=null) o.min=Number(v.min)||0; if(["w","d","f"].includes(v.t)) o.t=v.t; if(v.ar>0) o.ar=Number(v.ar)||0; if(v.sec) o.sec=1; for(const k of ["tp","sl","hr","ps"]) if(Number(v[k])) o[k]=Number(v[k]); return o}); if(l.length) sets[id]=l} return sets}
+/* Trainings, die niemand beendet hat, selbst speichern. src: "handy" oder "uhr" */
+function autoSave(date,raw,t0,t,src){
+  const sets=cleanSets(raw); if(!setCount(sets)) return false;
+  const key=date+"|"+(t0||0), seen=state.autoSeen||(state.autoSeen={}); if(seen[key]) return false; seen[key]=Date.now();
+  const had=setCount((state.done[date]||{}).sets);
+  mergeDone(date,{at:new Date(t||Date.now()).toISOString(),sets,min:t0&&t>t0?Math.min(240,Math.max(1,Math.round((t-t0)/60000))):null,auto:true,...(src==="uhr"?{src:"uhr"}:{})});
+  if(setCount(state.done[date].sets)===had) return false;
+  (ui.autoSaved||(ui.autoSaved=[])).push(date); return true;
+}
+function closeOldRun(){
+  const r=ui.oldRun; if(!r) return; ui.oldRun=null;
+  autoSave(r.date,runLogs(r),r.t0,r.last||r.t0,"handy"); if(ui.autoSaved) ui.tab="kalender"; save();
+  try{localStorage.removeItem(RUN_KEY)}catch(e){}
+}
+/* Beim Start: letzte Live-Stände von Uhr und Handy, die nie mit «Speichern» beendet wurden */
+window.onLiveLeftover=function(arr){
+  let n=0; for(const x of arr||[]){
+    if(!x||x.end||!/^\d{4}-\d\d-\d\d$/.test(x.date||"")||Date.now()-(Number(x.t)||0)<=6*3600e3) continue;
+    if(ui.run&&ui.run.date===x.date) continue;
+    if(autoSave(x.date,x.sets,Number(x.t0)||0,Number(x.t)||0,x.src==="watch"?"uhr":"handy")) n++;
+  }
+  if(n){save(); if(ui.run) render(); else go("kalender")} return n;
+};
 window.onWatchLive=function(json){
   let x; try{x=typeof json==="string"?JSON.parse(json):json}catch(e){return}
-  if(!x||!/^\d{4}-\d\d-\d\d$/.test(x.date||"")||Date.now()-(Number(x.t)||0)>6*3600e3) return;
-  if(x.end){markLiveEnd(x.date); if(ui.run&&!ui.run.edit&&ui.run.date===x.date){ui.run=null; liveDate=null; liveJ=""; ui.sel=x.date; clearInterval(timerInt); timerInt=null; go(state.done[x.date]?"kalender":ui.tab)} return}
+  if(!x||!/^\d{4}-\d\d-\d\d$/.test(x.date||"")) return;
+  if(Date.now()-(Number(x.t)||0)>6*3600e3){window.onLiveLeftover([x]); return}
+  if(x.end){
+    const r=ui.run&&!ui.run.edit&&ui.run.date===x.date?ui.run:null, L=r?runLogs(r):{};
+    // Ende aus einem früheren Training dieses Tages: gilt nicht für das laufende
+    if(r&&Number(x.t)<r.t0) return;
+    markLiveEnd(x.date);
+    if(!r) return;
+    if(x.discard&&setCount(L)){r.watch=false; ui.runMsg="Auf der Uhr verworfen. Deine Sätze sind hier noch da: beende das Training, um sie zu speichern."; liveDate=null; persistRun(); if(ui.tab==="training") render(); return}
+    if(setCount(L)){mergeDone(x.date,{at:new Date(Number(x.t)||Date.now()).toISOString(),sets:L,min:Math.max(1,Math.round((Date.now()-r.t0)/60000)),src:"uhr"}); }
+    ui.run=null; liveDate=null; liveJ=""; ui.sel=x.date; clearInterval(timerInt); timerInt=null; save(); go(state.done[x.date]?"kalender":ui.tab); return}
   if(state.done[x.date]) return;
   const ended=liveEnded()[x.date]; if(ended&&!(Number(x.t0)>ended)) return; // alter Stand eines schon beendeten Trainings
   if(ui.run&&(ui.run.edit||ui.run.date!==x.date)) return;
@@ -877,9 +928,12 @@ window.onWatchLive=function(json){
   runInit(r,runSession(r));
   let changed=false;
   for(const [id,list] of Object.entries(x.sets||{})){
-    if(!Array.isArray(list)) continue;
-    let e=Object.entries(r.rows).find(([i,row])=>row.id===id&&!(r.del||{})[i]);
-    if(!e) continue;
+    if(!Array.isArray(list)||!list.length||!EX[id]) continue;
+    const find=()=>Object.entries(r.rows).find(([i,row])=>row.id===id), hit=find();
+    if(hit&&(r.del||{})[hit[0]]) continue; // am Handy bewusst entfernt
+    // Übung, die der Plan auf dem Handy nicht (mehr) kennt: ergänzen statt wegwerfen
+    if(!hit){(r.add||(r.add=[])).push(id); r._s=null; runInit(r,runSession(r))}
+    const e=find(); if(!e) continue;
     const row=e[1], mine=row.sets.filter(y=>y.done).length; if(list.length<=mine) continue;
     list.forEach((v,k)=>{const y=row.sets[k]||(row.sets[k]={}); Object.assign(y,v,{done:true})}); changed=true;
   }
@@ -888,18 +942,25 @@ window.onWatchLive=function(json){
 };
 function persistRun(){liveSend(); try{if(!ui.run){if(lastRunJ){localStorage.removeItem(RUN_KEY); lastRunJ=""} return}
   const j=JSON.stringify(ui.run,(k,v)=>k==="_s"?undefined:v); if(j!==lastRunJ){localStorage.setItem(RUN_KEY,j); lastRunJ=j}}catch(e){}}
-addEventListener("visibilitychange",persistRun); addEventListener("pagehide",persistRun);
+addEventListener("pagehide",persistRun);
+/* Bleibt die App über Mitternacht offen, stimmt «heute» nicht mehr (Kalender, Ernährung, Plan der Uhr): dann neu laden. Ein laufendes Training bleibt dabei erhalten. */
+document.addEventListener("visibilitychange",()=>{persistRun(); if(document.visibilityState==="visible"&&iso(new Date())!==todayIso&&!document.querySelector("#view input:focus,#view textarea:focus")) location.reload()});
 
 let dbRef=null, saveTimer=null;
 function save(){
-  try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}
+  state.savedAt=Date.now();
+  const j=JSON.stringify(state); let ok=false;
+  try{localStorage.setItem(LS_KEY,j); ok=true}catch(e){console.error(e)}
+  try{if(NATIVE&&typeof NATIVE.saveState==="function"&&NATIVE.saveState(j)===true) ok=true}catch(e){}
+  if(ui.saveErr!==!ok){ui.saveErr=!ok; const b=document.getElementById("saveerr"); if(b) b.hidden=ok}
   pushWatch(); pushHome();
-  if(!dbRef) return;
+  if(!dbRef) return ok;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
     try{await dbRef.set({json:JSON.stringify(state),updated:new Date().toISOString()}); setSync("Mit deinem Konto synchronisiert")}
     catch(e){setSync("Nur lokal gespeichert")}
   },600);
+  return ok;
 }
 
 /* ---------- Handy-App: Uhr (Wear OS) und Health Connect ---------- */
@@ -982,16 +1043,46 @@ function motionHtml(){
 }
 window.onMotionCount=function(n){ui.motionN=Number(n)||0; if(ui.tab==="wear") keepScroll(render)};
 window.onMotionExported=function(r){ui.motionMsg=r==null?"":r===false?"Export fehlgeschlagen":`${r} Sätze exportiert ✓`; if(ui.tab==="wear") keepScroll(render)};
+/* Rückgabe: Anzahl übernommen. null = nicht sicher gespeichert, dann behält die Uhr den Eintrag und schickt ihn wieder. */
 window.onWatchSessions=function(arr){
-  let n=0;
+  let n=0, bad=false;
   for(const x of arr||[]){
-    if(!x||!/^\d{4}-\d\d-\d\d$/.test(x.date)||!x.sets||typeof x.sets!=="object") continue;
-    const prev=state.done[x.date]; if(prev&&prev.at===x.at) continue;
-    const sets={}; for(const [id,a] of Object.entries(x.sets)) if(EX[id]&&Array.isArray(a)) sets[id]=a.map(v=>{const o={w:Number(v.w)||0,r:Number(v.r)||0}; if(v.l!=null){o.l=Number(v.l)||0;o.rr=Number(v.rr)||0} if(v.min!=null) o.min=Number(v.min)||0; if(v.t==="w") o.t="w"; if(v.ar>0) o.ar=Number(v.ar)||0; if(v.sec) o.sec=1; for(const k of ["tp","sl","hr","ps"]) if(Number(v[k])) o[k]=Number(v[k]); return o});
-    state.done[x.date]={rpe:prev&&prev.rpe||null,at:String(x.at||new Date().toISOString()),sets,min:Number(x.min)||null,hr:x.hr&&{avg:Number(x.hr.avg)||0,max:Number(x.hr.max)||0},kcal:Number(x.kcal)||null,warm:Number(x.warm)||null,src:"uhr"}; n++;
+    if(!x||!/^\d{4}-\d\d-\d\d$/.test(x.date)||!x.sets||typeof x.sets!=="object"){bad=true; continue}
+    const prev=state.done[x.date]; if(prev&&prev.at===x.at&&setCount(prev.sets)>=setCount(x.sets)) continue;
+    const del=((state.delSets||{})[x.date])||[], sets=cleanSets(x.sets); for(const id of del) delete sets[id];
+    const o={at:String(x.at||new Date().toISOString()),sets,src:"uhr"};
+    if(Number(x.min)) o.min=Number(x.min); if(x.hr&&Number(x.hr.max)) o.hr={avg:Number(x.hr.avg)||0,max:Number(x.hr.max)||0}; if(Number(x.kcal)) o.kcal=Number(x.kcal); if(Number(x.warm)) o.warm=Number(x.warm);
+    mergeDone(x.date,o); if(state.done[x.date].rpe===undefined) state.done[x.date].rpe=null; n++;
+    if(ui.run&&!ui.run.edit&&ui.run.date===x.date){mergeDone(x.date,{sets:runLogs(ui.run)}); ui.run=null; liveDate=null; liveJ=""; markLiveEnd(x.date)}
   }
-  if(n){save(); render()} return n;
+  const ok=n?save():true; if(n) render();
+  return ok&&!(bad&&!n)?n:null;
 };
+/* ---------- Verlorene Trainings aus den Bewegungsdaten der Uhr ----------
+   Zu jedem auf der Uhr gespeicherten Satz liegt eine Messdatei auf dem Handy, mit Übung, Gewicht und Wiederholungen im Kopf. */
+window.onMotionSets=function(list){
+  const days={}, seen=state.rescueNo||{};
+  const doneAt=new Set(Object.values(state.done).map(x=>{const d=new Date(x.at||0); return isNaN(d)?"":iso(d)}));
+  for(const x of (list||[]).slice().sort((a,b)=>a.t-b.t)){
+    if(!x||!EX[x.ex]||!(x.t>Date.now()-30*DAY)||!(x.r>0)) continue; const d=iso(new Date(x.t));
+    if(seen[d]||setCount((state.done[d]||{}).sets)||(!state.done[d]&&doneAt.has(d))||(ui.run&&ui.run.date===d)) continue;
+    const g=days[d]||(days[d]={d,sets:{},t0:x.t,t:x.t}); g.t=x.t;
+    const o={w:Number(x.w)||0,r:Number(x.r)||0}; if(UNI.has(x.ex)){o.l=o.r; o.rr=o.r} if(isTimed(x.ex,EX[x.ex].r||"")) o.sec=1; if(x.c>0) o.ar=x.c;
+    (g.sets[x.ex]||(g.sets[x.ex]=[])).push(o);
+  }
+  ui.rescue=Object.values(days).filter(g=>setCount(g.sets)>=2).sort((a,b)=>a.d<b.d?1:-1);
+  if(ui.rescue.length&&!ui.run&&!ui.rescueShown){ui.rescueShown=true; go("kalender")} else if(ui.tab==="kalender") render();
+};
+function rescueHtml(){
+  const dt=d=>{const x=parseIso(d); return `${WD[isoWd(x)]}, ${x.getDate()}. ${MONTHS[x.getMonth()]}`};
+  const A=(ui.autoSaved||[]).filter(d=>state.done[d]), R=(ui.rescue||[]).filter(g=>!setCount((state.done[g.d]||{}).sets));
+  return `${A.length?`<section class="panel stack rescue"><h3>Training nachträglich gespeichert</h3><p class="small muted" data-keep="1" style="margin:0">${A.map(dt).join(" und ")}: Du hattest es nicht beendet, deine Sätze sind jetzt im Kalender.</p><div class="row"><button class="btn small" data-day="${A[0]}">Ansehen</button><button class="btn ghost small" data-rescueok="1">Gut</button></div></section>`:""}
+  ${R.map(g=>`<section class="panel stack rescue"><div><div class="small muted">${dt(g.d)}</div><h3>Verlorenes Training gefunden</h3></div>
+    <ul class="exlist">${Object.entries(g.sets).map(([id,l])=>`<li><b>${esc(EX[id].n)}</b><span class="presc"></span><span class="meta mono">${l.map(setTxt).join(" · ")}</span></li>`).join("")}</ul>
+    <p class="small muted" data-keep="1" style="margin:0">Aus den Bewegungsdaten deiner Uhr. Übungen ohne Armbewegung (z. B. Beinpresse) fehlen, du kannst sie danach mit „Bearbeiten“ ergänzen.</p>
+    <div class="row"><button class="btn" data-rescue="${g.d}">Wiederherstellen</button><button class="btn ghost" data-rescueno="${g.d}">Nicht nötig</button></div></section>`).join("")}`;
+}
+function rescueApply(d){const g=(ui.rescue||[]).find(x=>x.d===d); if(!g) return; mergeDone(d,{rpe:null,at:new Date(g.t).toISOString(),sets:g.sets,min:Math.max(1,Math.round((g.t-g.t0)/60000)),src:"uhr"}); ui.rescue=ui.rescue.filter(x=>x!==g); ui.sel=d; ui.month=new Date(parseIso(d).getFullYear(),parseIso(d).getMonth(),1); save(); render()}
 window.onNativeHealth=function(h){
   if(!h||typeof h!=="object") return;
   ui.hcMissing=Array.isArray(h.missing)?h.missing:null; ui.hcDiag=h.bwdiag&&typeof h.bwdiag==="object"?h.bwdiag:null; ui.hcHMissing=Array.isArray(h.hmissing)?h.hmissing:null; ui.hcHDiag=h.hdiag&&typeof h.hdiag==="object"?h.hdiag:null; ui.hcAt=new Date();
@@ -1133,7 +1224,7 @@ function sessionHtml(s){
   return `<ul class="exlist">${s.items.map((it,i)=>`<li${ssPartner(s,i)>=0?' class="ss"':""}>
     <button class="linkbtn" data-ex="${it.id}">${esc(EX[it.id].n)}</button>
     <span class="presc">${prescTxt(it)}</span>
-    <span class="meta">${ssPartner(s,i)===i+1?"Supersatz mit nächster Übung · ":ssPartner(s,i)===i-1?"Supersatz · ":""}${it.role==="cardio"?"Ausdauer":it.role==="main"?"Hauptübung":it.role==="core"?"Rumpf":"Ergänzung"}${it.rir?` · RIR ${esc(it.rir)}`:""}${it.rest&&it.role!=="cardio"?` · Pause ${esc(it.rest)}`:""}</span>
+    <span class="meta">${it.role==="cardio"?"Ausdauer":it.role==="main"?"Hauptübung":it.role==="core"?"Rumpf":"Ergänzung"}${it.rir?` · RIR ${esc(it.rir)}`:""}${it.rest&&it.role!=="cardio"?` · Pause ${esc(it.rest)}`:""}</span>
   </li>`).join("")}</ul>`;
 }
 
@@ -1162,7 +1253,7 @@ function heroHtml(){
   </section>`;
 }
 function viewKalender(){
-  return coachHtml(false)+viewKalender0();
+  return rescueHtml()+coachHtml(false)+viewKalender0();
 }
 function viewKalender0(){
   const m=ui.month, first=new Date(m.getFullYear(),m.getMonth(),1);
@@ -2511,6 +2602,7 @@ function viewTraining(){
     <div class="row runsub"><span class="muted small">${esc(s.name)} · ${parseIso(r.date).getDate()}.${parseIso(r.date).getMonth()+1}.${r.watch?` · <span style="color:var(--accent)">⌚ läuft auch auf der Uhr</span>`:""}</span>
       ${r.edit?"":`<span class="row" style="gap:6px;margin-left:auto">${!hrOn&&HAS_BT()?`<button class="chip" id="btconnect">♥ Gurt verbinden</button>`:""}${musicHtml(s)}</span>`}</div>
     <div class="stack">
+      ${ui.runMsg?`<p class="note" data-keep="1">${esc(ui.runMsg)}</p>`:""}
       ${r.edit?`<p class="small muted" style="margin:0 2px">Werte ändern, Häkchen setzen oder entfernen und dann speichern. Nur Sätze mit Häkchen werden gespeichert.</p>`:warmCardHtml(r)}
       ${s.items.map((it,i)=>del[i]?"":exCardHtml(r,s,it,i)).join("")}
       ${gone.length?`<p class="small muted" style="margin:0 2px">Entfernt: ${gone.map(i=>`<button class="linkbtn" data-rundel="${i}">${esc(EX[s.items[i].id].n)} ↺</button>`).join(", ")}</p>`:""}
@@ -2518,6 +2610,7 @@ function viewTraining(){
         <label class="f" for="runaddsel">Oder aus allen Übungen<select id="runaddsel"><optgroup label="Kraft">${exOptions(null,false)}</optgroup><optgroup label="Ausdauer">${exOptions(null,true)}</optgroup></select></label>
         <div class="row"><button class="btn" data-runadd="ok">Hinzufügen</button><button class="btn ghost" data-runadd="cancel">Abbrechen</button></div></section>`
         :`<button class="btn ghost" data-runadd="open">+ Übung hinzufügen</button>`}
+      ${finAskHtml()}
       ${allDone&&!r.edit?`<div class="panel stack" style="text-align:center"><b>Alle Sätze erledigt 💪</b></div>`:""}
       <section class="panel row" style="justify-content:space-between">
         <label class="f" for="rpe2" style="flex-direction:row;align-items:center;gap:8px">Anstrengung<select id="rpe2">${[5,6,7,8,9,10].map(v=>`<option${v===(r.edit&&state.done[r.date]&&state.done[r.date].rpe||8)?" selected":""}>${v}</option>`).join("")}</select></label>
@@ -2710,7 +2803,7 @@ function musicHtml(s){
 function plateTxt(w){const bar=state.profile.bar||20, ps=plateSplit(Number(w),bar).out; return ps.length?`Scheiben pro Seite bei ${fmt(w,1)} kg: <b class="mono">${ps.map(fmtP).join(" + ")}</b>`:""}
 function rowCheck(i,k){
   const r=ui.run, s=runSession(r), it=s.items[i], y=r.rows[i].sets[k];
-  y.done=!y.done; if(!y.done) return;
+  y.done=!y.done; r.last=Date.now(); ui.finAsk=null; if(!y.done) return;
   if(it.role==="cardio"||r.edit) return;
   const q=ssPartner(s,i);
   let rest=y.t==="d"?0:y.t==="w"?Math.min(60,restFor(it)):restFor(it);
@@ -2736,14 +2829,39 @@ function advance(type){
   if(r.i>=s.items.length){finishRun(); return "fin"}
   return rest;
 }
+/* Beenden: Sätze ohne Häkchen nicht stillschweigend weglassen, sondern nachfragen */
+function openSets(r){const s=runSession(r), del=r.del||{}; let n=0; s.items.forEach((it,i)=>{if(del[i]||!r.rows||!r.rows[i]) return; for(const y of r.rows[i].sets) if(!y.done&&y.t!=="w"&&(it.role==="cardio"||Number(y.r)>0||Number(y.rr)>0)) n++}); return n}
+function finishTap(){
+  const r=ui.run; if(!r) return; const n=openSets(r), d=setCount(runLogs(r));
+  if(!n&&d){finishRun(); render(); return}
+  ui.finAsk={n,d}; render(); const el=document.getElementById("finask"); if(el) el.scrollIntoView({block:"center"});
+}
+function finishAsk(a){
+  const r=ui.run; ui.finAsk=null; if(!r) {render(); return}
+  if(a==="all"){const s=runSession(r), del=r.del||{}; s.items.forEach((it,i)=>{if(del[i]||!r.rows[i]) return; for(const y of r.rows[i].sets) if(!y.done&&y.t!=="w"&&(it.role==="cardio"||Number(y.r)>0||Number(y.rr)>0)) y.done=true}); finishRun()}
+  else if(a==="done") finishRun();
+  else if(a==="drop"){ui.discarded=true; ui.run=null; clearInterval(timerInt); timerInt=null; go("kalender"); return}
+  render();
+}
+function finAskHtml(){
+  const q=ui.finAsk; if(!q) return "";
+  return `<section class="panel stack finask" id="finask" role="alertdialog" aria-label="Training beenden"><h3>${q.d?`${q.n} ${q.n===1?"Satz ist":"Sätze sind"} nicht abgehakt`:"Noch kein Satz abgehakt"}</h3>
+    <p class="small muted" data-keep="1" style="margin:0">${q.d?"Hast du sie gemacht?":"Hast du trainiert und nur das Abhaken vergessen?"}</p>
+    <div class="stack" style="gap:8px">${q.n?`<button class="btn" data-finask="all">Ja, alle Sätze speichern</button>`:""}${q.d?`<button class="btn ghost" data-finask="done">Nur die ${q.d} abgehakten speichern</button>`:`<button class="btn ghost" data-finask="drop">Training verwerfen</button>`}<button class="btn ghost" data-finask="back">Weiter trainieren</button></div></section>`;
+}
 function finishRun(){
   const r=ui.run; if(!r) return;
   if(r.rows) r.logs=runLogs(r);
+  ui.finAsk=null; ui.runMsg="";
   const rpeEl=document.getElementById("rpe2");
-  const prevBest=bestE1rm(r.date), before=badgeList();
-  state.done[r.date]={rpe:rpeEl?Number(rpeEl.value):null,at:new Date().toISOString(),sets:r.logs,min:Math.max(1,Math.round((Date.now()-r.t0)/60000))};
-  if(r.warm&&r.warm.done&&wuSec(r)>=30) state.done[r.date].warm=Math.round(wuSec(r));
-  if(r.hr&&r.hr.n>=10) state.done[r.date].hr={avg:Math.round(r.hr.sum/r.hr.n),max:r.hr.max};
+  let prevBest={}, before=[]; try{prevBest=bestE1rm(r.date); before=badgeList()}catch(e){console.error(e)}
+  // Am Handy entfernte Übungen darf die Uhr nicht wieder hinzufügen
+  ui.lastDel=Object.keys(r.del||{}).filter(i=>r.del[i]&&r.rows[i]).map(i=>r.rows[i].id).filter(id=>!r.logs[id]);
+  if(ui.lastDel.length) state.delSets={[r.date]:ui.lastDel};
+  const rec={rpe:rpeEl?Number(rpeEl.value):null,at:new Date().toISOString(),sets:r.logs,min:Math.max(1,Math.round((Date.now()-r.t0)/60000))};
+  if(r.warm&&r.warm.done&&wuSec(r)>=30) rec.warm=Math.round(wuSec(r));
+  if(r.hr&&r.hr.n>=10) rec.hr={avg:Math.round(r.hr.sum/r.hr.n),max:r.hr.max};
+  mergeDone(r.date,rec); save(); // zuerst sichern, dann auswerten
   const prs=[]; let vol=0, sets=0;
   for(const [id,arr] of Object.entries(r.logs)){
     for(const x of arr){if(x.t!=="w") sets++; vol+=setVol(x)}
@@ -3181,7 +3299,11 @@ document.addEventListener("toggle",e=>{const d=e.target; if(!d.dataset||!d.datas
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]"); if(b) go(b.dataset.tab)});
 document.getElementById("view").addEventListener("click",e=>{
   if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(err){}}
-  const t=e.target.closest("[data-cancelday],[data-uncancel],[data-hcset],[data-mealphoto],[data-mealadd],[data-mealclr],[data-motionexp],[data-exmusc],[data-exmarkc],[data-exfilt],[data-exreset],[data-day],[data-mon],[data-done],[data-undone],[data-editdone],[data-editsave],[data-editcancel],[data-ex],[data-goto],#btconnect,[data-start],[data-rest],[data-cardio],[data-logset],[data-repeat],[data-fav],[data-block],[data-blockrun],[data-applyrec],[data-prodadd],[data-prodrm],[data-prodfood],[data-brand],[data-editplan],button[data-pe],[data-skipex],[data-finish],[data-closesum],[data-fday],[data-wuck],[data-wumod],[data-wucardio],[data-wumin],[data-askmeal],[data-fdel],[data-health],[data-scan],[data-scanforget],[data-stype],[data-hist],[data-exnew],[data-exdel],[data-backup],[data-unmove],[data-media],[data-rdone],[data-rhold],[data-coach],[data-coachdo],[data-coachhide],[data-chat],[data-chatsend],[data-chatdo],[data-chatclear],[data-memdel],[data-feel],[data-ready],[data-blockdo],[data-rtype],[data-rprev],[data-radd],[data-rdel],[data-rwarm],[data-wu],[data-rundel],[data-runadd],[data-runaddid],[data-watchsend],[data-watchask],[data-pickmus],[data-info]"); if(!t) return;
+  const t=e.target.closest("[data-rescue],[data-rescueno],[data-rescueok],[data-finask],[data-cancelday],[data-uncancel],[data-hcset],[data-mealphoto],[data-mealadd],[data-mealclr],[data-motionexp],[data-exmusc],[data-exmarkc],[data-exfilt],[data-exreset],[data-day],[data-mon],[data-done],[data-undone],[data-editdone],[data-editsave],[data-editcancel],[data-ex],[data-goto],#btconnect,[data-start],[data-rest],[data-cardio],[data-logset],[data-repeat],[data-fav],[data-block],[data-blockrun],[data-applyrec],[data-prodadd],[data-prodrm],[data-prodfood],[data-brand],[data-editplan],button[data-pe],[data-skipex],[data-finish],[data-closesum],[data-fday],[data-wuck],[data-wumod],[data-wucardio],[data-wumin],[data-askmeal],[data-fdel],[data-health],[data-scan],[data-scanforget],[data-stype],[data-hist],[data-exnew],[data-exdel],[data-backup],[data-unmove],[data-media],[data-rdone],[data-rhold],[data-coach],[data-coachdo],[data-coachhide],[data-chat],[data-chatsend],[data-chatdo],[data-chatclear],[data-memdel],[data-feel],[data-ready],[data-blockdo],[data-rtype],[data-rprev],[data-radd],[data-rdel],[data-rwarm],[data-wu],[data-rundel],[data-runadd],[data-runaddid],[data-watchsend],[data-watchask],[data-pickmus],[data-info]"); if(!t) return;
+  if(t.dataset.rescue){rescueApply(t.dataset.rescue); return}
+  if(t.dataset.rescueno){(state.rescueNo||(state.rescueNo={}))[t.dataset.rescueno]=1; ui.rescue=ui.rescue.filter(x=>x.d!==t.dataset.rescueno); save(); render(); return}
+  if(t.dataset.rescueok){ui.autoSaved=[]; render(); return}
+  if(t.dataset.finask){finishAsk(t.dataset.finask); return}
   if(t.dataset.unmove){unmoveSession(t.dataset.unmove); save(); render(); return}
   if(t.dataset.cancelday){cancelDay(t.dataset.cancelday); save(); render(); pushWatch(); return}
   if(t.dataset.uncancel){uncancelDay(t.dataset.uncancel); save(); render(); pushWatch(); return}
@@ -3285,7 +3407,7 @@ document.getElementById("view").addEventListener("click",e=>{
     let j=r.i; while(j<s.items.length&&itemLeft(r,s,j)<=0) j++;
     if(j>=s.items.length){j=s.items.findIndex((x,k)=>itemLeft(r,s,k)>0)}
     if(j<0) finishRun(); else r.i=j; render(); return}
-  if(t.dataset.finish){finishRun(); render(); return}
+  if(t.dataset.finish){finishTap(); return}
   if(t.dataset.closesum){ui.summary=null; render(); return}
   if(t.dataset.fday){const d=parseIso(ui.foodDay); d.setDate(d.getDate()+Number(t.dataset.fday)); ui.foodDay=iso(d); render(); return}
   if(t.dataset.fdel){(state.food[ui.foodDay]||[]).splice(Number(t.dataset.fdel),1); save(); render(); return}
@@ -3527,6 +3649,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.more){ui.more=fa
 applyTheme();
 
 applyCustomEx();
+closeOldRun();
 render();
 pushWatch();
 pushHome();

@@ -53,6 +53,29 @@ object Store {
         refresh(ctx)
     }
 
+    // ---------- Laufendes Training und noch nicht übergebene Trainings (überleben Absturz und Neustart) ----------
+
+    fun saveRun(ctx: Context, r: Run) { prefs(ctx).edit().putString("run", r.toStore().toString()).apply() }
+    fun clearRun(ctx: Context) { prefs(ctx).edit().remove("run").apply() }
+    fun loadRun(ctx: Context): Run? = prefs(ctx).getString("run", null)?.let { Run.fromStore(it) }
+
+    /** Fertiges Training zuerst hier ablegen; erst wenn der Data Layer es angenommen hat, wieder löschen. */
+    fun addPending(ctx: Context, path: String, json: String) {
+        val o = pendingJson(ctx).put(path, json)
+        prefs(ctx).edit().putString("pending", o.toString()).commit()
+    }
+    fun removePending(ctx: Context, path: String) {
+        val o = pendingJson(ctx).apply { remove(path) }
+        prefs(ctx).edit().putString("pending", o.toString()).apply()
+    }
+    fun pending(ctx: Context): Map<String, String> = pendingJson(ctx).let { o -> o.keys().asSequence().toList().associateWith { o.getString(it) } }
+    private fun pendingJson(ctx: Context) =
+        runCatching { org.json.JSONObject(prefs(ctx).getString("pending", "{}")!!) }.getOrDefault(org.json.JSONObject())
+
+    /** Zeitpunkt, zu dem ein Training dieses Tages verworfen wurde: ältere Stände vom Handy starten es nicht neu. */
+    fun discardedAt(ctx: Context, date: String): Long = prefs(ctx).getLong("discard-$date", 0)
+    fun setDiscarded(ctx: Context, date: String) { prefs(ctx).edit().putLong("discard-$date", System.currentTimeMillis()).apply() }
+
     /** Das nächste offene Training ab heute. */
     fun next(ctx: Context): Session? {
         val today = LocalDate.now().toString()
@@ -97,7 +120,7 @@ class PlanListenerService : WearableListenerService() {
             // Training auf dem Handy beendet: auf der Uhr sofort Puls-Messung und Zähler stoppen, die App schliesst es dann
             if (path == WatchActivity.LIVE_PHONE) {
                 val o = runCatching { org.json.JSONObject(json) }.getOrNull() ?: continue
-                if (o.optBoolean("end") && o.optString("date") == WatchActivity.runDate) {
+                if (WatchActivity.endsRun(o)) {
                     WorkoutService.stop(this)
                     Motion.stop()
                 }

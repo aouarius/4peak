@@ -19,7 +19,7 @@ jobs:
         with:
           gradle-version: "8.11.1"
       - name: Handy- und Uhr-App bauen
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug :wear:testDebugUnitTest --tests '*RunStoreTest' --no-daemon --stacktrace
       - name: Dateien umbenennen
         run: |
           mkdir -p out
@@ -29,6 +29,17 @@ jobs:
         with:
           name: 4Peak-apps
           path: out/*.apk
+
+  # Speichern von Trainings in der Handy-App (Browser-Test)
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node app/src/test-web/speichern.test.js
 
   # Bildschirmfotos der Uhr-Ansichten (Beispieldaten) in den Branch «screens», zum Prüfen des Designs ohne Uhr
   screens:
