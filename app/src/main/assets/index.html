@@ -578,7 +578,7 @@ table.sets tr.done td:first-child{border-radius:12px 0 0 12px}
 table.sets tr.done td:last-child{border-radius:0 12px 12px 0}
 .dock{position:fixed;z-index:25;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--surface);border-radius:26px 26px 0 0;box-shadow:0 0 0 1px var(--line),0 -10px 36px rgba(16,24,40,.16);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 :root[data-theme="dark"] .dock{border-top:1px solid var(--line);background:#1A1C25}
-body:has(#view input:focus) .dock{display:none}
+body.kb .dock,body.kb .startdock{display:none}
 .dock-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600;font-size:.92rem}
 .dock-hd>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dock-hd>span.muted{flex:none}
@@ -601,6 +601,14 @@ body:has(#view input:focus) .dock{display:none}
 .dock-rest button{border:0;border-radius:13px;min-height:42px;padding:0 14px;background:var(--surface);font-weight:700;cursor:pointer;color:var(--ink)}
 .finask{padding:0;border:0!important;box-shadow:none}
 .wucard .wutime{display:none}
+@media (max-width:400px){
+.runhead{gap:12px}.runhead b{font-size:1rem}.runhead .btn{padding:8px 12px}
+.dock-steps.three .dkst{flex-wrap:wrap;gap:4px}
+.dock-steps.three .dkst span{order:-1;flex:1 0 100%;flex-direction:row;justify-content:center;align-items:baseline;gap:4px}
+.dock-steps.three .dkst button{flex:1;height:42px}
+.week-hd b{white-space:nowrap;font-size:.92rem}.week-hd .muted{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.week-hd{gap:8px}
+.ttile{padding:11px 9px}.ttile b{font-size:1.08rem}.ttile small{font-size:.6rem}
+}
 /* Fortschritt */
 .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .strength,.prlist{display:flex;flex-direction:column;list-style:none;margin:0;padding:0}
@@ -1096,6 +1104,10 @@ function persistRun(){liveSend(); try{if(!ui.run){if(lastRunJ){localStorage.remo
   const j=JSON.stringify(ui.run,(k,v)=>k==="_s"?undefined:v); if(j!==lastRunJ){localStorage.setItem(RUN_KEY,j); lastRunJ=j}}catch(e){}}
 addEventListener("pagehide",persistRun);
 /* Bleibt die App über Mitternacht offen, stimmt «heute» nicht mehr (Kalender, Ernährung, Plan der Uhr): dann neu laden. Ein laufendes Training bleibt dabei erhalten. */
+/* Tastatur offen: Bedienleiste weg, damit das Eingabefeld sichtbar bleibt */
+let fullH=0; const kbCheck=()=>{const h=Math.min(innerHeight,window.visualViewport?visualViewport.height:innerHeight); fullH=Math.max(fullH,h); document.body.classList.toggle("kb",h<fullH*.75)};
+addEventListener("resize",kbCheck); if(window.visualViewport) visualViewport.addEventListener("resize",kbCheck);
+addEventListener("orientationchange",()=>{fullH=0; setTimeout(kbCheck,400)}); kbCheck();
 document.addEventListener("visibilitychange",()=>{persistRun(); if(document.visibilityState==="visible"&&iso(new Date())!==todayIso&&!document.querySelector("#view input:focus,#view textarea:focus")) location.reload()});
 
 let dbRef=null, saveTimer=null;
@@ -1394,7 +1406,7 @@ function heroHtml(){
   const n=fin?setCount(doneToday.sets):0;
   return `<section class="hero${fin?" calm":""}">
     <div class="hl">${running?"Training läuft":greet}</div>
-    ${fin?`<h2>Heute erledigt ✓</h2><div class="meta">${n?`${n} Sätze${doneToday.min?` in ${doneToday.min} min`:""}. `:""}${s?`Als Nächstes: ${esc(s.name)}, ${when}.`:"Erhol dich gut."}</div>`
+    ${fin?`<h2>Heute erledigt ✓</h2><div class="meta">${n?`${n} Sätze${doneToday.min?` in ${doneToday.min} min`:""}. `:""}${s?`Als Nächstes: ${esc(s.name)}, ${when.replace(/\.$/,"")}.`:"Erhol dich gut."}</div>`
       :s?`<h2>${esc(s.name)}</h2><div class="meta">${when} · ${s.items.length} Übungen · ca. ${est} min${s.deload?" · Deload":""}</div>
         <button class="go" ${running?`data-goto="training"`:`data-start="${d}"`}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>${running?"Weiter trainieren":"Training starten"}</button>`
       :`<h2>Kein Training geplant</h2><div class="meta">Lege Trainingstage im Profil fest.</div>`}
@@ -1404,7 +1416,7 @@ function heroHtml(){
 function weekHtml(){
   const W=weekInfo(), st=weekStreak();
   return `<section class="panel week">
-    <div class="week-hd"><b>${W.done} von ${W.planned} diese Woche</b><span class="muted small">${st>1?`${st} Wochen in Folge`:""}</span><button class="linkbtn small" data-calfull="1" aria-expanded="${!!ui.calFull}">${ui.calFull?"Woche":"Monat"}</button></div>
+    <div class="week-hd"><b>${W.done} von ${W.planned} diese Woche</b><span class="muted small">${st>1?`${st} Wo. in Folge`:""}</span><button class="linkbtn small" data-calfull="1" aria-expanded="${!!ui.calFull}">${ui.calFull?"Woche":"Monat"}</button></div>
     ${ui.calFull?"":`<div class="weekrow">${W.days.map((x,i)=>{const d=parseIso(x.k), act=!x.s&&!x.d&&state.acts.some(a=>a.date===x.k);
       return `<button class="wday${x.d?" done":x.s?" plan":act?" act":""}${x.k===todayIso?" today":""}${x.k===ui.sel?" sel":""}" data-day="${x.k}" aria-label="${WD[i]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}${x.d?", erledigt":x.s?", "+esc(x.s.name)+" geplant":""}"><span>${WD[i]}</span><i>${x.d?"✓":d.getDate()}</i></button>`}).join("")}</div>`}
   </section>`;
