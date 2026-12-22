@@ -711,17 +711,17 @@ input[type=time]:disabled{opacity:.45}
 @font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{
   --bg:#F4F3FA; --surface:#FFFFFF; --sunk:#EFEDF8; --ink:#15122B; --muted:#655F80; --line:#E5E2F1;
-  --accent:#4B3BFF; --accent-ink:#FFFFFF; --soft:#E9E6FF; --accent2:#8A4DFF; --peach:#FF9D6C;
+  --accent:#4B3BFF; --accent-ink:#FFFFFF; --soft:#E9E6FF; --accent2:#8A4DFF; --peach:#FF9D6C; --lift:#FFFFFF;
   --grad:linear-gradient(120deg,#4B3BFF 0%,#7C48FF 100%); --shadow:none;
   --f-display:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0C0A17; --surface:#181529; --sunk:#231F3B; --ink:#F1EFFB; --muted:#A49FC2; --line:#2C2847;
-  --accent:#A99CFF; --accent-ink:#120F24; --soft:#2A2450; --accent2:#C3A6FF;
+  --accent:#A99CFF; --accent-ink:#120F24; --soft:#2A2450; --accent2:#C3A6FF; --lift:#443C78;
   --grad:linear-gradient(120deg,#5A49FF 0%,#8A4DFF 100%); --shadow:none}}
 :root[data-theme="dark"]{
   --bg:#0C0A17; --surface:#181529; --sunk:#231F3B; --ink:#F1EFFB; --muted:#A49FC2; --line:#2C2847;
-  --accent:#A99CFF; --accent-ink:#120F24; --soft:#2A2450; --accent2:#C3A6FF;
+  --accent:#A99CFF; --accent-ink:#120F24; --soft:#2A2450; --accent2:#C3A6FF; --lift:#443C78;
   --grad:linear-gradient(120deg,#5A49FF 0%,#8A4DFF 100%); --shadow:none}
 body{font-size:15px;margin:0}
 #addsheet [hidden]{display:none!important}
@@ -842,7 +842,7 @@ body.scenic #morebtn{background:rgba(255,255,255,.18);color:#fff}
 .sh-ft{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--sunk);border-radius:99px;padding:4px}
 .slots button{border:0;background:none;border-radius:99px;min-height:40px;font-weight:700;font-size:.84rem;color:var(--muted);cursor:pointer;padding:0 2px}
-.slots .on{background:var(--surface);color:var(--ink)}
+.slots .on{background:var(--lift);color:var(--ink)}
 .ask{display:flex;align-items:flex-end;gap:6px;background:var(--surface);border-radius:26px;padding:8px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s}
 .ask:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .ask textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:600 1.1rem/1.4 var(--f-body);color:var(--ink);padding:9px 6px 9px 12px;outline:none;min-height:56px;field-sizing:content;max-height:150px}
@@ -853,6 +853,8 @@ body.scenic #morebtn{background:rgba(255,255,255,.18);color:#fff}
 .ways{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .ways button{border:0;background:var(--surface);color:var(--ink);border-radius:22px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 .82rem var(--f-body);cursor:pointer;padding:4px}
 .ways svg{color:var(--accent)}
+.timebox button.on{background:var(--lift);color:var(--ink);box-shadow:none}
+.stp button,.dkst button:not(.dkv){background:var(--lift)}
 .ways .on{background:var(--soft)}
 .usual{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:26px;background:var(--grad);color:#fff;padding:14px 14px 14px 20px;text-align:left;cursor:pointer;min-height:76px}
 .usual span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -3817,7 +3819,7 @@ function ownMatch(words){
   const S=Object.values(state.scans||{}).find(s=>s.kcal!=null&&eq(s.name||"")); if(S) return {it:scanItem(S,S.serving||100)};
   const R=recentFoods(40).find(x=>eq(x.n)&&!(x.un!=="P"&&x.u&&FOOD100.some(f=>f[1]===x.u[0]&&f[2]===x.u[1]))); return R?{it:asItem(R)}:null;
 }
-const scanItem=(s,g)=>({n:`${s.name||"Gescannt"}${s.brand?" ("+s.brand+")":""}`.slice(0,60),g:Math.round(g),u:[s.kcal||0,s.prot||0,s.carb==null?null:s.carb,s.fat==null?null:s.fat],un:"",pc:s.serving&&s.serving<200?s.serving:0});
+const scanItem=(s,g)=>({n:`${s.name||"Gescannt"}${s.brand?" ("+s.brand+")":""}`.slice(0,60),g:Math.round(g),u:[s.kcal||0,s.prot||0,s.carb==null?null:s.carb,s.fat==null?null:s.fat],un:"",pc:0});
 function foodSeg(txt,small){
   let qty=null, unit=null, size=1, slot=null; const name=[], show=[];
   const T=txt.replace(/(\d),(\d)/g,"$1.$2").replace(/(\d)\s*%/g,"$1%").replace(/(\d)([a-zäöü])/gi,"$1 $2").replace(/[«»"!?()]/g," ").split(/\s+/).filter(Boolean);
@@ -3876,7 +3878,7 @@ const canListen=()=>!!(NATIVE&&NATIVE.listen)||(!NATIVE&&!!(window.SpeechRecogni
 function openAdd(o={}){
   const day=o.day||(ui.tab==="ernaehrung"?ui.foodDay:todayIso), has=k=>(state.food[day]||[]).some(x=>x.m===k);
   const slot=o.slot||(day===todayIso?slotAt(hourNow()):(["f","m","a"].find(k=>!has(k))||"s"));
-  ui.add={q:"",day,slot,picks:[],adj:{},alt:{},rm:{},mode:o.mode||"main",prot:"m"}; ui.more=false; ui.fedit=null; ui.addAnim=true; navSync(); addSync();
+  ui.add={q:"",day,slot,picks:[],adj:{},alt:{},rm:{},mode:o.mode||"main",prot:"m"}; ui.more=false; ui.fedit=null; ui.addAnim=true; const to=document.getElementById("toast"); if(to) to.className=""; navSync(); addSync();
   if(o.focus){const e=document.getElementById("fq"); if(e) e.focus()}
 }
 function closeAdd(){ui.add=null; ui.scan=null; ui.meal=null; if(NATIVE&&NATIVE.clearMealPhoto) NATIVE.clearMealPhoto(); addSync()}
