@@ -424,19 +424,19 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
 
     // ---------- Oberfläche ----------
 
-    /** 4peak-Farben: Lila wie im Logo, Türkis für Puls und Pausen, dunkle Flächen fürs runde OLED-Display */
+    /** Farben wie die Handy-App, dunkle Flächen fürs runde OLED-Display */
     private val brand = Colors(
-        primary = Color(0xFF8A55FF),
-        primaryVariant = Color(0xFF4A63FF),
-        secondary = Color(0xFF8EA2FF),
-        secondaryVariant = Color(0xFF6577E0),
+        primary = Color(0xFF8A4DFF),
+        primaryVariant = Color(0xFF5444FF),
+        secondary = Color(0xFFB4A9FF),
+        secondaryVariant = Color(0xFF7D70E0),
         background = Color.Black,
-        surface = Color(0xFF1E2140),
+        surface = Color(0xFF2A2450),
         onPrimary = Color.White,
         onSecondary = Color.Black,
         onBackground = Color.White,
         onSurface = Color.White,
-        onSurfaceVariant = Color(0xFFAEB4C8),
+        onSurfaceVariant = Color(0xFFB9B3D0),
     )
 
 
@@ -504,8 +504,9 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private fun PlanList() {
         val p = plan
         val open = p?.sessions?.filter { it.date !in doneDates }.orEmpty()
-        EdgeList(null, onClick = {}, top = if (open.isEmpty()) 60.dp else 28.dp) {
-            item { Logo(26.dp) }
+        MountainScene(done = p != null && open.isEmpty())
+        EdgeList(if (open.isEmpty()) null else "Starten", onClick = { open.firstOrNull()?.let { startRun(it) } }, top = if (open.isEmpty()) 40.dp else 34.dp) {
+            if (p == null) item { Logo(26.dp) }
             if (open.isEmpty()) {
                 item {
                     Text(
@@ -513,7 +514,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                         else "Keine offenen Trainings. Gute Erholung!",
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.body2,
-                        color = Brand.Muted,
+                        color = Color.White,
                         modifier = Modifier.padding(horizontal = 8.dp),
                     )
                 }
@@ -524,13 +525,11 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text(
                             (Store.dayLabel(s.date) + " · ${s.items.size} Übungen" + if (s.deload) " · Deload" else "").uppercase(),
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = Brand.Soft,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = Color.White.copy(alpha = 0.9f),
                         )
-                        Text(s.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Spacer(Modifier.size(10.dp))
-                        GradButton(66.dp, onClick = { startRun(s) }) {
-                            Icon(painterResource(R.drawable.ic_play), contentDescription = "Training starten", tint = Color.White, modifier = Modifier.size(30.dp))
-                        }
+                        Text(s.name, fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        // Platz für den Gipfel
+                        Spacer(Modifier.size(if (open.size > 1) 76.dp else 20.dp))
                     }
                 }
             }
@@ -907,8 +906,9 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 }
             }
         }
+        MountainScene(done = r.logs.isNotEmpty())
         EdgeList(if (r.logs.isEmpty()) null else if (sending) "Speichert …" else "Speichern", onClick = { save() }, top = 38.dp) {
-            item { Text(if (r.logs.isEmpty()) "Noch kein Satz" else "Geschafft!", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+            item { Text(if (r.logs.isEmpty()) "Noch kein Satz" else "Gipfel erreicht", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
                     Tile("Sätze", "${r.setCount}", Modifier.weight(1f))
@@ -919,7 +919,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             if (WorkoutService.hrMax > 0) item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     HeartIcon(zoneColor(hrZone(WorkoutService.hrMax, plan)), 12.dp)
-                    Text(" max. ${WorkoutService.hrMax}  ·  Ø ${WorkoutService.hrAvg}", fontSize = 12.sp, color = Brand.Muted)
+                    Text(" max. ${WorkoutService.hrMax}  ·  Ø ${WorkoutService.hrAvg}", fontSize = 12.sp, color = Color.White)
                 }
             }
             // Aus Versehen beendet: zurück ins Training

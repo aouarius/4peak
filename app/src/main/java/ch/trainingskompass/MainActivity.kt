@@ -196,11 +196,13 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) pendingStart = intent.getStringExtra(Reminders.EXTRA_START)
+        // Beim Wechsel aus der App-Übersicht liefert Android den alten Auftrag noch einmal, der zählt dann nicht mehr
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) pendingStart = intent.getStringExtra(Reminders.EXTRA_START)
         web = buildWeb()
         // Die WebView beachtet kein eigenes Padding, deshalb hält ein Rahmen sie von
         // Statusleiste, Navigationstasten und Tastatur fern.
         root = FrameLayout(this).apply {
+            background = bars
             addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -228,6 +230,36 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         })
     }
 
+    /** Hintergrund hinter Statusleiste (oben) und Navigationstasten (unten), jeweils in eigener Farbe */
+    private val bars = object : android.graphics.drawable.Drawable() {
+        var top = Color.rgb(0x31, 0x2C, 0x97)
+        var bottom = Color.rgb(0xF4, 0xF3, 0xFA)
+        private val paint = android.graphics.Paint()
+        override fun draw(canvas: android.graphics.Canvas) {
+            val b = bounds
+            paint.color = bottom
+            canvas.drawRect(b, paint)
+            paint.color = top
+            canvas.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.exactCenterY(), paint)
+        }
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(filter: android.graphics.ColorFilter?) = Unit
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
+    }
+
+    /** Essen einsprechen: Android zeigt sein eigenes Aufnahmefenster, die App braucht keine Mikrofon-Berechtigung */
+    private val speech =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            val text = res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+            js("window.onSpeech && window.onSpeech(${JSONObject.quote(text)})")
+        }
+
+    /** Aus einer Benachrichtigung eingetragenes Essen der offenen Seite melden */
+    fun deliverInbox() {
+        runOnUiThread { if (pageReady) js("window.onFoodInbox && window.onFoodInbox()") }
+    }
+
     private fun buildWeb(): WebView = WebView(this).apply {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
@@ -238,9 +270,9 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 if (url.scheme == "file" && url.path?.startsWith("/android_asset/") == true) return false
-                // Videos, Spotify und Quellen in der passenden App bzw. im Browser öffnen. In der App selbst läuft nur
+                // Videos und Quellen in der passenden App bzw. im Browser öffnen. In der App selbst läuft nur
                 // die eigene Seite, denn nur sie darf an die Brücke TKNative.
-                if (url.scheme in listOf("http", "https", "mailto", "spotify")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
+                if (url.scheme in listOf("http", "https", "mailto")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
                 return true
             }
 
@@ -277,6 +309,8 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     override fun onResume() {
         super.onResume()
         visible = true
+        current = java.lang.ref.WeakReference(this)
+        deliverInbox()
         dataClient.addListener(this)
         pullWatchLogs()
         pullMotion()
@@ -561,8 +595,9 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         fun setTheme(background: String, dark: Boolean) {
             val color = runCatching { Color.parseColor(background) }.getOrNull() ?: return
             runOnUiThread {
-                window.decorView.setBackgroundColor(color)
-                root.setBackgroundColor(color)
+                bars.top = color
+                bars.bottom = color
+                bars.invalidateSelf()
                 web.setBackgroundColor(color)
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !dark
@@ -570,6 +605,42 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 }
             }
         }
+
+        /** Statusleiste und unterer Rand getrennt: Auf der Startseite reicht der Himmel bis ganz nach oben. */
+        @JavascriptInterface
+        fun setBars(top: String, bottom: String, darkTop: Boolean, darkBottom: Boolean) {
+            val t = runCatching { Color.parseColor(top) }.getOrNull() ?: return
+            val b = runCatching { Color.parseColor(bottom) }.getOrNull() ?: return
+            runOnUiThread {
+                bars.top = t
+                bars.bottom = b
+                bars.invalidateSelf()
+                web.setBackgroundColor(b)
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !darkTop
+                    isAppearanceLightNavigationBars = !darkBottom
+                }
+            }
+        }
+
+        /** Spracheingabe; Antwort über window.onSpeech(text), ohne Spracherkennung window.onSpeechFail() */
+        @JavascriptInterface
+        fun listen() {
+            runOnUiThread {
+                val i = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "de-CH")
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Was hast du gegessen?")
+                runCatching { speech.launch(i) }.onFailure { js("window.onSpeechFail && window.onSpeechFail()") }
+            }
+        }
+
+        /** Essen, das direkt aus einer Benachrichtigung kam; die Seite bestätigt mit foodInboxDone */
+        @JavascriptInterface
+        fun foodInbox(): String = FoodInbox.list(applicationContext)
+
+        @JavascriptInterface
+        fun foodInboxDone(ids: String) = FoodInbox.done(applicationContext, ids)
 
         /** Heutiges Training und Erinnerungen für Widget und Benachrichtigungen. */
         @JavascriptInterface
@@ -611,7 +682,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             }
         }
 
-        /** Steuert die Musik-App, die gerade spielt (z. B. Spotify), wie die Tasten eines Kopfhörers. */
+        /** Steuert die Musik-App, die gerade spielt, wie die Tasten eines Kopfhörers. */
         @JavascriptInterface
         fun media(cmd: String) {
             val code = when (cmd) {
@@ -724,6 +795,8 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     companion object {
         /** Ist die App gerade zu sehen? */
         @Volatile var visible = false
+        /** Die zuletzt offene Seite, damit Antworten aus Benachrichtigungen sofort erscheinen */
+        @Volatile var current: java.lang.ref.WeakReference<MainActivity>? = null
 
         private const val PAGE = "file:///android_asset/index.html"
         /** So viele Messdateien bleiben auf dem Handy (gut ein Jahr Training) */

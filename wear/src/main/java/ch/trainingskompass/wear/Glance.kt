@@ -134,14 +134,14 @@ class PlanListenerService : WearableListenerService() {
 class TodayTile : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
         val s = Store.next(this)
-        val purple = argb(0xFF8A55FF.toInt())
+        val purple = argb(0xFFB4A9FF.toInt())
         val col = LayoutElementBuilders.Column.Builder()
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .addContent(text(if (s == null) "4Peak" else Store.dayLabel(s.date), 14f, purple, bold = true))
             .addContent(spacer(4f))
             .addContent(text(s?.name ?: "Keine offenen Trainings", 18f, argb(0xFFFFFFFF.toInt()), bold = true, lines = 2))
             .addContent(spacer(4f))
-            .addContent(text(if (s == null) "Gute Erholung!" else "${s.items.size} Übungen", 13f, argb(0xFFA0A6B0.toInt())))
+            .addContent(text(if (s == null) "Gute Erholung!" else "${s.items.size} Übungen", 13f, argb(0xFFB9B3D0.toInt())))
         if (s != null) {
             col.addContent(spacer(10f)).addContent(
                 LayoutElementBuilders.Box.Builder()
@@ -150,7 +150,7 @@ class TodayTile : TileService() {
                         ModifiersBuilders.Modifiers.Builder()
                             .setBackground(
                                 ModifiersBuilders.Background.Builder()
-                                    .setColor(argb(0xFF6A5BFF.toInt()))
+                                    .setColor(argb(0xFF5A49FF.toInt()))
                                     .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(20f)).build())
                                     .build(),
                             )

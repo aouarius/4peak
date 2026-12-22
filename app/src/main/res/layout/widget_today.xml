@@ -26,7 +26,7 @@
             android:id="@+id/w_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#B450FF"
+            android:textColor="#A99CFF"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -65,4 +65,12 @@
         android:textSize="14sp"
         android:textStyle="bold"
         android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/w_food"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/sc_food"
+        android:src="@drawable/ic_food" />
 </LinearLayout>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_food"
+        android:shortcutId="food"
+        android:shortcutShortLabel="@string/sc_food">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="ch.trainingskompass.MainActivity"
+            android:targetPackage="ch.trainingskompass">
+            <extra android:name="start" android:value="food" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_mic"
+        android:shortcutId="speak"
+        android:shortcutShortLabel="@string/sc_speak">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="ch.trainingskompass.MainActivity"
+            android:targetPackage="ch.trainingskompass">
+            <extra android:name="start" android:value="speak" />
+        </intent>
+    </shortcut>
+</shortcuts>

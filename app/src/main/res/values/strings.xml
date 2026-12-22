@@ -1,4 +1,6 @@
 <resources>
     <string name="app_name">4Peak</string>
     <string name="widget_desc">Dein heutiges Training, mit einem Tipp gestartet</string>
+    <string name="sc_food">Essen eintragen</string>
+    <string name="sc_speak">Essen einsprechen</string>
 </resources>

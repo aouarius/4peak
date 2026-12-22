@@ -67,6 +67,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- App-Symbol gedrückt halten: Essen eintragen oder einsprechen -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- Health Connect zeigt hier, wofür die App die Daten braucht -->
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
@@ -90,6 +92,9 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- Antworten auf die Essens-Erinnerung -->
+        <receiver android:name=".FoodReplyReceiver" android:exported="false" />
 
         <receiver android:name=".TodayWidget" android:exported="false" android:label="Training heute">
             <intent-filter>
