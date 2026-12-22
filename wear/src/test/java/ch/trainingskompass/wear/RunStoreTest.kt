@@ -24,6 +24,20 @@ class RunStoreTest {
         Warmup(6, listOf(WarmType("cardio", "Cardio", true, listOf("Rudergerät" to "locker")))),
     )
 
+    @Test fun setCoach() {
+        assertEquals(null, setAdvice(60.0, 8, 0, "6–10", 2.5))
+        assertEquals(55.0, setAdvice(60.0, 4, 0, "6–10", 2.5)!!, 0.0)
+        assertEquals(57.5, setAdvice(60.0, 7, 60, "6–10", 2.5)!!, 0.0)
+        assertEquals(65.0, setAdvice(60.0, 13, 0, "6–10", 2.5)!!, 0.0)
+        assertEquals(null, setAdvice(0.0, 3, 0, "6–10", 2.5))
+        val r = Run(session()).apply { endWarmup(true); logSet(); reps = 4; logSet() }
+        assertEquals(55.0, r.advice!!, 0.0)
+        r.takeAdvice()
+        assertEquals(55.0, r.weight, 0.0)
+        assertEquals(6, r.reps)
+        assertEquals(null, r.advice)
+    }
+
     @Test fun runSurvivesRestart() {
         val r = Run(session()).apply { endWarmup(true); logSet(); logSet(); next(); logSet(); }
         Store.saveRun(ctx, r)

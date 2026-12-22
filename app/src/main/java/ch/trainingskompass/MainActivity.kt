@@ -242,6 +242,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
 
     override fun onResume() {
         super.onResume()
+        visible = true
         dataClient.addListener(this)
         pullWatchLogs()
         pullMotion()
@@ -260,6 +261,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     }
 
     override fun onPause() {
+        visible = false
         dataClient.removeListener(this)
         super.onPause()
     }
@@ -527,6 +529,10 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             Reminders.reschedule(ctx)
         }
 
+        /** Laufendes Training als Live-Benachrichtigung; leer = beendet. */
+        @JavascriptInterface
+        fun liveRun(json: String) = LiveRunService.update(applicationContext, json)
+
         /** Fragt ab Android 13 nach der Erlaubnis für Benachrichtigungen. */
         @JavascriptInterface
         fun askNotify() {
@@ -665,6 +671,9 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     }
 
     companion object {
+        /** Ist die App gerade zu sehen? */
+        @Volatile var visible = false
+
         const val PLAN_PATH = "/plan"
         /** Von der Uhr-App angemeldet (wear/res/values/wear.xml) */
         const val WATCH_CAPABILITY = "fourpeak_watch"

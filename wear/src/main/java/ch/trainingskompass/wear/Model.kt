@@ -125,6 +125,29 @@ fun Session.toJson(): JSONObject = JSONObject()
 /** "6–10" → 10, "30–60 s" → 60: das obere Ende ist das Ziel der Doppelprogression. */
 fun targetReps(reps: String): Int = Regex("\\d+").findAll(reps).lastOrNull()?.value?.toIntOrNull() ?: 10
 
+/**
+ * Satz-Coach: passt das Gewicht noch für den nächsten Satz? Gibt das neue Gewicht zurück oder null.
+ * [slow] = wie viel langsamer die letzten Wiederholungen waren (%). Dieselbe Regel wie setAdvice in der Handy-App.
+ */
+fun setAdvice(w: Double, reps: Int, slow: Int, range: String, step: Double): Double? {
+    val nums = Regex("\\d+").findAll(range).map { it.value.toInt() }.toList()
+    val lo = nums.firstOrNull() ?: return null
+    val hi = nums.last()
+    if (w <= 0 || reps <= 0 || step <= 0) return null
+    val pct = when {
+        reps < lo -> -minOf(15, 2 + 3 * (lo - reps))
+        slow >= 50 && reps < hi -> -5
+        reps >= hi + 2 -> minOf(10, 3 * (reps - hi))
+        else -> return null
+    }
+    val x = w * (1 + pct / 100.0) / step
+    val n = if (pct < 0) minOf(w - step, Math.round(x) * step) else maxOf(w + step, Math.floor(x) * step)
+    return n.takeIf { it > 0 }
+}
+
+/** Unteres Ende des Zielbereichs */
+fun targetLow(reps: String): Int = Regex("\\d+").find(reps)?.value?.toIntOrNull() ?: 1
+
 /** Herzfrequenzzone nach Karvonen, gleiche Grenzen wie in der Handy-App. */
 fun hrZone(hr: Int, plan: Plan?): Int {
     val max = plan?.maxHr ?: 190
@@ -208,6 +231,13 @@ class Run(val session: Session, val startedAt: Long = System.currentTimeMillis()
     /** Letzte Änderung an den Sätzen, für die Dauer beim nachträglichen Speichern */
     var lastAt = startedAt
         private set
+    /** Vorschlag des Satz-Coachs für den nächsten Satz (kg), null = passt */
+    var advice by mutableStateOf<Double?>(null)
+        private set
+    fun takeAdvice() {
+        advice?.let { weight = it; reps = item?.let { x -> reps.coerceIn(targetLow(x.reps), maxOf(targetLow(x.reps), targetReps(x.reps))) } ?: reps }
+        advice = null
+    }
     /** Ende des letzten Satzes, für die tatsächliche Pause */
     private var lastSetEnd = 0L
     private var itemStartedAt = startedAt
@@ -233,6 +263,7 @@ class Run(val session: Session, val startedAt: Long = System.currentTimeMillis()
     }
 
     private fun prepare() {
+        advice = null
         val it = item ?: return
         // Schon angefangene Übung (nach Umsortieren): bei den gemachten Sätzen weitermachen
         val list = logs[it.id].orEmpty()
@@ -308,6 +339,7 @@ class Run(val session: Session, val startedAt: Long = System.currentTimeMillis()
                 restUntil = if (restLen > 0) System.currentTimeMillis() + restLen else 0
             } else next()
         } else {
+            advice = if (it.timed) null else setAdvice(weight, reps, slow, it.reps, it.step)
             setNo++
             if (it.restSec > 0) { restLen = it.restSec * 1000L; restUntil = System.currentTimeMillis() + restLen }
         }

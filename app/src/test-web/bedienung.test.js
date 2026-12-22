@@ -30,6 +30,22 @@ test("Anderer Tag steht direkt unter der Woche",async p=>{await p.evaluate(()=>g
   await p.evaluate(()=>{const b=[...document.querySelectorAll(".wday")].find(x=>x.dataset.day!==todayIso); b.click()});
   assert.ok(await p.evaluate(()=>!!document.querySelector(".week").nextElementSibling.querySelector("[data-day]")))});
 
+test("Satz-Coach schlägt nach einem zu schweren Satz weniger vor",async p=>{await start(p);
+  const v=await p.evaluate(()=>[setAdvice(60,8,0,"6–10",2.5),setAdvice(60,4,0,"6–10",2.5).w,setAdvice(60,7,60,"6–10",2.5).w,setAdvice(60,13,0,"6–10",2.5).w]); assert.deepEqual(v,[null,55,57.5,65]);
+  await p.evaluate(()=>{ui.run.rows[0].sets.forEach(y=>y.r=3); render()}); await p.click(".dock [data-rdone]"); await p.click("[data-advice]");
+  const y=await row(p,0,1); assert.ok(y.w<50&&y.r>=6); assert.equal(await p.locator("[data-advice]").count(),0)});
+test("Gerät besetzt: später machen oder heute ersetzen",async p=>{await start(p);
+  await p.click("[data-busyask]"); await p.click('[data-busy="later"]'); assert.equal(await p.evaluate(()=>curEx(ui.run,runSession(ui.run))),1);
+  await p.click("[data-busyask]"); const alt=await p.evaluate(()=>{const b=[...document.querySelectorAll("[data-busy]")].find(x=>EX[x.dataset.busy]); b.click(); return b.dataset.busy});
+  assert.equal(await p.evaluate(()=>runSession(ui.run).items[curEx(ui.run,runSession(ui.run))].id),alt);
+  await p.click(".dock [data-rdone]"); assert.equal(await p.evaluate(id=>runLogs(ui.run)[id].filter(y=>y.t!=="w").length,alt),1); assert.equal(await p.evaluate(()=>(state.block||[]).length),0)});
+test("Weniger Zeit kürzt nur dieses Training",async p=>{
+  const r=await p.evaluate(()=>{const f=m=>{state.short=m?{[todayIso]:m}:{}; return sessMin(sessionFor(todayIso))}; const o=[f(0),f(45),f(30),f(20)]; const next=nextTrainingDate(); state.short={[todayIso]:20}; const other=[...Array(9)].map((_,i)=>iso(new Date(2026,11,22+i))).find(d=>sessionFor(d)); return [o,sessMin(sessionFor(other))]});
+  assert.ok(r[0][1]<=45&&r[0][2]<=30&&r[0][3]<=20,JSON.stringify(r)); assert.ok(r[1]>=r[0][1])});
+test("Nach drei Wochen Pause leichter einsteigen",async p=>{
+  const r=await p.evaluate(()=>{const s=sessionFor(todayIso), id=s.items[0].id; const w=d=>{state.done={[d]:{sets:{[id]:[{w:100,r:8},{w:100,r:8}]}}}; return suggestion(s.items[0],todayIso).w}; return [w("2026-12-14"),w("2026-11-30")]});
+  assert.equal(r[0],100); assert.equal(r[1],90)});
+
 (async()=>{const b=await chromium.launch(); let bad=0;
   await Promise.all(T.map(async([n,f])=>{const c=await b.newContext({viewport:{width:412,height:915}}), p=await c.newPage(), errs=[]; p.on("pageerror",e=>errs.push(e.message)); p.setDefaultTimeout(8000);
     // Fester Trainingstag (Montag), damit immer eine Einheit ansteht

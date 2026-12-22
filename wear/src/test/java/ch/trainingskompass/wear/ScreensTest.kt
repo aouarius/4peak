@@ -108,6 +108,11 @@ class ScreensTest {
         it.run = runOf().apply { setNo = 2; restLen = 120_000; restUntil = System.currentTimeMillis() + 92_000 }
     }
 
+    @Test @Config(sdk = [34], qualifiers = "w219dp-h219dp-round-watch-xhdpi") fun restCoach() = shot("15-pause-coach") {
+        WorkoutService.hr.value = 141; WorkoutService.kcal.value = 90
+        it.run = runOf().apply { index = 2; weight = 70.0; reps = 4; logSet() }
+    }
+
     @Test fun next() = shot("05b-naechste") {
         WorkoutService.hr.value = 104
         it.run = runOf().apply { repeat(3) { logSet() } }

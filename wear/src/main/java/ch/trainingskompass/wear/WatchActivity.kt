@@ -880,7 +880,12 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 if (kcal > 0) Text((if (hr > 0) "   " else "") + "$kcal kcal", fontSize = 14.sp, color = Brand.Muted)
             }
             val sum by Motion.lastSummary.collectAsState()
-            sum?.let { Text(it, fontSize = 12.sp, color = Brand.Soft, maxLines = 1, modifier = Modifier.padding(top = 3.dp).basicMarquee()) }
+val tip = r.advice
+            // Satz-Coach: ein Tipp übernimmt das Gewicht für den nächsten Satz
+            if (tip != null) {
+                Spacer(Modifier.size(4.dp))
+                Pill((if (tip < r.weight) "↓ " else "↑ ") + formatKg(tip) + " kg nehmen") { r.takeAdvice(); tick() }
+            } else sum?.let { Text(it, fontSize = 12.sp, color = Brand.Soft, maxLines = 1, modifier = Modifier.padding(top = 3.dp).basicMarquee()) }
             Spacer(Modifier.size(7.dp))
             SideActions(r)
         }
