@@ -1055,7 +1055,7 @@ val tip = r.advice
     }
 
     private fun formatKg(w: Double): String =
-        if (w % 1.0 == 0.0) w.toInt().toString() else String.format(Locale.GERMAN, "%.1f", w)
+        if (w % 1.0 == 0.0) w.toInt().toString() else String.format(Locale.US, "%.1f", w)
 
     companion object {
         const val PLAN_PATH = "/plan"

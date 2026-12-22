@@ -1704,7 +1704,7 @@ function exChart(pts){
   const t0=parseIso(pts[0].d).getTime(), t1=parseIso(pts[n-1].d).getTime();
   const x=d=>pl+(W-pl-14)*((parseIso(d).getTime()-t0)/Math.max(1,t1-t0)), y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
   const dd=d=>d.slice(5).split("-").reverse().join(".");
-  const tip=p=>`${dd(p.d)}: ${useW?`${p.e?`1RM ${fmt(p.e,1)} kg · `:""}schwerster Satz ${fmt(p.w,1)} kg × ${p.tr}`:`${p.r} Wdh.`}`;
+  const tip=p=>`${dd(p.d)}: ${useW?`${p.e?`1RM ${fmtK(p.e)} kg · `:""}schwerster Satz ${fmtK(p.w)} kg × ${p.tr}`:`${p.r} Wdh.`}`;
   return `${S.length>1?`<div class="mlegend small muted">${S.map(s=>`<span><i class="lg-${s.c}"></i>${s.n}</span>`).join("")}</div>`:`<div class="small muted">${S[0].n}</div>`}
   <div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf: ${S.map(s=>s.n).join(" und ")}">
     ${[lo,(lo+hi)/2,hi].map(t=>`<line x1="${pl}" x2="${W-4}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" class="axis">${fmt(t)}</text>`).join("")}
@@ -1718,7 +1718,7 @@ function exHistHtml(id){
   if(EX[id].cardio) return "";
   const h=exHist(id); if(!h.length) return "";
   const best=h.reduce((b,p)=>p.e>b.e?p:b,h[0]);
-  return `<details class="exhist"${ui.histOpen===id?" open":""}><summary><b>Verlauf</b> · ${h.length} ${h.length===1?"Einheit":"Einheiten"}${best.e?` · bestes 1RM ${fmt(best.e,1)} kg`:""}</summary>
+  return `<details class="exhist"${ui.histOpen===id?" open":""}><summary><b>Verlauf</b> · ${h.length} ${h.length===1?"Einheit":"Einheiten"}${best.e?` · bestes 1RM ${fmtK(best.e)} kg`:""}</summary>
     <div class="stack" style="gap:6px">${exChart(h.slice(-24))}
     <div class="small muted">${h.slice(-3).reverse().map(p=>`${p.d.split("-").reverse().join(".")}: <span class="mono">${p.sets.map(setTxt).join(" · ")}</span>`).join("<br>")}</div></div></details>`;
 }
@@ -1899,7 +1899,7 @@ const setVol=s=>s.t==="w"||s.sec?0:(s.w||0)*repsOf(s);
 const setE1=s=>s.t==="w"||s.sec?0:e1rm(s.w,s.r);
 const setTxt=s=>s.sec?`${s.w?"+"+fmt(s.w,1)+" kg · ":""}${s.l!=null?s.l+"/"+s.rr:s.r} s`:`${fmt(s.w,1)}×${s.l!=null?s.l+"/"+s.rr:s.r}${s.t&&STYPE[s.t]?" ("+STYPE[s.t]+")":""}`;
 const PLATES=[25,20,15,10,5,2.5,1.25];
-const fmtP=n=>Number(n).toLocaleString("de-DE");
+const fmtP=n=>Number(n).toLocaleString("de-CH");
 function plateSplit(w,bar){let side=(w-bar)/2; const out=[]; for(const p of PLATES){while(side>=p-1e-9){out.push(p); side-=p}} return {out,rest:Math.round(side*2*100)/100}}
 function platesHtml(w){
   const bar=state.profile.bar||20;
@@ -1921,7 +1921,7 @@ function warmHtml(w,id){
   const ws=warmups(w,id); if(!ws.length) return "";
   const bb=BB.has(id), bar=state.profile.bar||20;
   return `<details class="warm" open><summary><b>Aufwärmsätze</b> <span class="small muted">zählen nicht zum Volumen</span></summary>
-    <ul>${ws.map((x,i)=>`<li><label class="checkline"><input type="checkbox" id="wu${i}"> <span class="mono">${fmt(x.w,1)} kg × ${x.r}</span>${bb?` <span class="small muted">${x.w<=bar?"leere Stange":"pro Seite "+plateSplit(x.w,bar).out.map(p=>fmtP(p)).join(" + ")}</span>`:""}</label></li>`).join("")}</ul></details>`;
+    <ul>${ws.map((x,i)=>`<li><label class="checkline"><input type="checkbox" id="wu${i}"> <span class="mono">${fmtK(x.w)} kg × ${x.r}</span>${bb?` <span class="small muted">${x.w<=bar?"leere Stange":"pro Seite "+plateSplit(x.w,bar).out.map(p=>fmtP(p)).join(" + ")}</span>`:""}</label></li>`).join("")}</ul></details>`;
 }
 function repeatSource(it,date,logged){
   const wl=work(logged); if(wl.length) return wl[wl.length-1];
@@ -1999,12 +1999,12 @@ function coachTips(){
     const miss=sets.filter(s=>repsOf(s)/(s.l!=null?2:1)<lo).length;
     if(!timed&&w>0&&sets.length>=2&&miss>=Math.ceil(sets.length/2)){
       const nw=roundStep(w*0.9,id,false);
-      tips.push({id:`heavy:${id}:${ld}`,pr:2,t:`${n}: Gewicht etwas senken`,x:`Zuletzt ${sets.map(setTxt).join(", ")}, Ziel sind ${it.reps} Wiederholungen. Mit ${fmt(nw,1)} kg schaffst du sauberere Sätze und kommst schneller wieder voran.`,a:{l:`Nächstes Mal ${fmt(nw,1)} kg`,f:()=>{c.wNext[id]={w:nw,after:ld}}}});
+      tips.push({id:`heavy:${id}:${ld}`,pr:2,t:`${n}: Gewicht etwas senken`,x:`Zuletzt ${sets.map(setTxt).join(", ")}, Ziel sind ${it.reps} Wiederholungen. Mit ${fmtK(nw)} kg schaffst du sauberere Sätze und kommst schneller wieder voran.`,a:{l:`Nächstes Mal ${fmtK(nw)} kg`,f:()=>{c.wNext[id]={w:nw,after:ld}}}});
       continue}
     if(h.length>=2&&!timed&&w>0){const prev=work(h[h.length-2][1].sets[id]);
       if(sets.every(s=>repsOf(s)/(s.l!=null?2:1)>=top+3)&&prev.every(s=>repsOf(s)/(s.l!=null?2:1)>=top+3)){
         const nw=roundStep(w*1.1,id,true);
-        tips.push({id:`easy:${id}:${ld}`,pr:3,t:`${n}: grösserer Sprung möglich`,x:`Zweimal hintereinander deutlich mehr als ${top} Wiederholungen. Statt in kleinen Schritten direkt auf ${fmt(nw,1)} kg gehen.`,a:{l:`Nächstes Mal ${fmt(nw,1)} kg`,f:()=>{c.wNext[id]={w:nw,after:ld}}}});
+        tips.push({id:`easy:${id}:${ld}`,pr:3,t:`${n}: grösserer Sprung möglich`,x:`Zweimal hintereinander deutlich mehr als ${top} Wiederholungen. Statt in kleinen Schritten direkt auf ${fmtK(nw)} kg gehen.`,a:{l:`Nächstes Mal ${fmtK(nw)} kg`,f:()=>{c.wNext[id]={w:nw,after:ld}}}});
         continue}}
     if(h.length>=3){const b=h.slice(-3).map(([d,x])=>exBest(id,x.sets[id]));
       if(b[2]<=b[0]*1.005&&b[1]<=b[0]*1.005){stalls++;
@@ -2182,7 +2182,7 @@ function aiAction(a){
   const c=C(), ids=planIds();
   if(a.type==="weight"&&ids.has(a.ex)&&a.kg>0){const h=exDays(a.ex), last=h.length?Math.max(...work(h[h.length-1][1].sets[a.ex]).map(s=>s.w||0)):0;
     if(last>0&&Math.abs(a.kg-last)/last>0.25) return null;
-    const kg=Math.round(a.kg*2)/2, ld=h.length?h[h.length-1][0]:todayIso; return {l:`Nächstes Mal ${fmt(kg,1)} kg`,f:()=>{c.wNext[a.ex]={w:kg,after:ld}}}}
+    const kg=Math.round(a.kg*2)/2, ld=h.length?h[h.length-1][0]:todayIso; return {l:`Nächstes Mal ${fmtK(kg)} kg`,f:()=>{c.wNext[a.ex]={w:kg,after:ld}}}}
   if(a.type==="swap"&&ids.has(a.from)&&EX[a.to]&&!EX[a.to].del&&!ids.has(a.to)&&gearOk(a.to)) return {l:`Gegen ${EX[a.to].n} tauschen`,f:()=>coachSwap(a.from,a.to)};
   if(a.type==="sets"&&ids.has(a.ex)&&a.sets>=1&&a.sets<=6) return {l:`${EX[a.ex].n}: ${Math.round(a.sets)} Sätze`,f:()=>{for(const k of new Set(splitFor(state.profile).seq)){if(!buildSession(k,state.profile,false).items.some(i=>i.id===a.ex)) continue; materialize(k).forEach(x=>{if(x.id===a.ex) x.sets=Math.round(a.sets)})}}};
   if(a.type==="deload"){const nm=iso(new Date(mondayOf(TODAY).getTime()+7*DAY+3600000)); if(c.deload===nm) return null; return {l:"Deload-Woche einplanen",f:()=>{c.deload=nm}}}
@@ -2388,7 +2388,7 @@ function adjustDay0(s,dateIso){
 /* ---------- Trainingsblöcke: alle 6–8 Wochen neue Wiederholungsbereiche und Übungen ---------- */
 const BLOCK_REPS={hyper:[["6–10","10–15"],["4–6","8–12"],["8–12","12–20"]],kraft:[["3–5","6–10"],["2–4","5–8"],["4–6","8–12"]],
   fett:[["6–10","10–15"],["8–12","12–15"],["5–8","10–12"]],ausd:[["5–8","10–15"],["8–12","15–20"],["4–6","10–12"]],fit:[["8–12","10–15"],["6–10","12–15"],["10–15","15–20"]]};
-const blockOf=()=>C().block||{n:1,start:state.profile.start};
+const blockOf=()=>{const b=C().block; return b?{...b,n:Number(b.n)||1}:{n:1,start:state.profile.start}};
 const okReps=r=>{const m=/^(\d{1,2})–(\d{1,2})$/.exec(String(r||"")); return m&&+m[1]>=2&&+m[2]<=30&&+m[1]<+m[2]};
 function blockWeeks(){return Math.floor(daysAgo(blockOf().start)/7)}
 function blockRule(){
@@ -2779,7 +2779,8 @@ const upper=r=>{const m=String(r).match(/(\d+)\D*$/);return m?Number(m[1]):10};
 const lower=r=>{const m=String(r).match(/\d+/);return m?Number(m[0]):8};
 const restSec=r=>{const m=String(r).match(/(\d+)/);if(!m) return 90;return /min/.test(r)?Number(m[1])*60:Number(m[1])};
 const e1rm=(w,r)=>r>0&&r<=12&&w>0?w*(1+r/30):0;
-const fmt=(n,d=0)=>Number(n).toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmt=(n,d=0)=>Number(n).toLocaleString("de-CH",{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtK=n=>Number(n).toLocaleString("de-CH",{maximumFractionDigits:2}); // Gewicht: 80, 82.5
 function history(){return Object.keys(state.done).sort().map(d=>[d,state.done[d]])}
 function lastSets(id,before){
   const h=history().filter(([d,x])=>d<before&&x.sets&&work(x.sets[id]).length);
@@ -2794,7 +2795,7 @@ function suggestion(it,date){
   const l=lastSets(it.id,date);
   if(!l) return {w:"",note:"Erstes Mal: wähle ein Gewicht, mit dem du die Wiederholungen mit der angegebenen Reserve schaffst."};
   const cw=state.coach&&state.coach.wNext[it.id];
-  if(cw&&cw.after===l[0]) return {w:cw.w,note:`Trainer: ${fmt(cw.w,1)} kg nach deinem letzten Training (${l[0]}).`};
+  if(cw&&cw.after===l[0]) return {w:cw.w,note:`Trainer: ${fmtK(cw.w)} kg nach deinem letzten Training (${l[0]}).`};
   const sets=work(l[1].sets[it.id]), w=Math.max(...sets.map(s=>s.w)), top=upper(it.reps), cb=comeback(date);
   if(cb&&w>0) return {w:roundStep(w*cb.f,it.id,false),note:`${cb.days} Tage Pause: heute ${Math.round((1-cb.f)*100)} % leichter einsteigen.`};
   const allTop=sets.every(s=>s.r>=top);
@@ -2850,7 +2851,7 @@ function viewTraining(){
     ${S.badges.length?`<div class="row finb">${S.badges.map(b=>`<span>${esc(b)}</span>`).join("")}</div>`:""}
   </section>
   <section class="panel stack"><h3>Wie anstrengend war es?</h3><div class="rpes">${[[6,"leicht"],[7,"locker"],[8,"fordernd"],[9,"hart"],[10,"maximal"]].map(([v,n])=>`<button class="${(state.done[S.date]||{}).rpe===v?"on":""}" data-rpe="${v}" aria-pressed="${(state.done[S.date]||{}).rpe===v}"><b>${v}</b><small>${n}</small></button>`).join("")}</div></section>
-  ${S.prs.length?`<section class="panel stack"><h3>${S.prs.length===1?"Neue Bestleistung":`${S.prs.length} neue Bestleistungen`}</h3><ul class="prlist">${S.prs.map(p=>`<li><button data-hist="${p.id}"><span><b>${esc(EX[p.id].n)}</b><small>${fmt(p.w,1)} kg × ${p.r}</small></span><span class="mono"><b>${fmt(p.e,1)}</b><small>kg 1RM</small></span></button></li>`).join("")}</ul></section>`:""}
+  ${S.prs.length?`<section class="panel stack"><h3>${S.prs.length===1?"Neue Bestleistung":`${S.prs.length} neue Bestleistungen`}</h3><ul class="prlist">${S.prs.map(p=>`<li><button data-hist="${p.id}"><span><b>${esc(EX[p.id].n)}</b><small>${fmtK(p.w)} kg × ${p.r}</small></span><span class="mono"><b>${fmt(p.e,1)}</b><small>kg 1RM</small></span></button></li>`).join("")}</ul></section>`:""}
   <button class="btn big" data-closesum="1">Fertig</button><button class="btn ghost big" data-goto="fortschritt">Zum Fortschritt</button></div>`}
   const r=ui.run;
   if(!r){
@@ -2946,12 +2947,12 @@ function dockHtml(r,s,cur){
   if(cur<0) return `<div class="dock">${rest}<div class="dock-hd"><span><b>Alle Sätze erledigt 💪</b></span>${r.undo?`<button class="dkundo" data-dkundo="1" aria-label="Letzten Satz zurücknehmen">↶ Zurück</button>`:""}</div><button class="btn big" data-finish="1">Training speichern</button></div>`;
   const it=s.items[cur], R=r.rows[cur], k=R.sets.findIndex(y=>!y.done), y=R.sets[k], isW=y.t==="w", wk=R.sets.filter(x=>x.t!=="w");
   const lbl=isW?`Aufwärmsatz ${k+1}`:it.role==="cardio"?esc(it.txt||"Ausdauer"):`Satz ${wk.indexOf(y)+1} von ${wk.length}`;
-  const st=(f,v,u)=>`<div class="dkst"><button data-dk="${f}:-1" aria-label="${u} weniger">−</button><button class="dkv" data-dktype="${f}" aria-label="${u} eintippen"><b class="mono">${v===""||v==null?"–":fmt(Number(v),1).replace(/,0$/,"")}</b><small>${u}</small></button><button data-dk="${f}:1" aria-label="${u} mehr">+</button></div>`;
+  const st=(f,v,u)=>`<div class="dkst"><button data-dk="${f}:-1" aria-label="${u} weniger">−</button><button class="dkv" data-dktype="${f}" aria-label="${u} eintippen"><b class="mono">${v===""||v==null?"–":fmt(Number(v),1).replace(/[.,]0$/,"")}</b><small>${u}</small></button><button data-dk="${f}:1" aria-label="${u} mehr">+</button></div>`;
   const timed=isTimed(it.id,it.reps), H=ui.hold&&ui.hold.i===cur&&ui.hold.k===k, uni=UNI.has(it.id);
   const steps=it.role==="cardio"?st("min",y.min,"min"):st("w",y.w,timed?"+ kg":"kg")+(uni?st("l",y.l,timed?"s links":"links")+st("rr",y.rr,timed?"s rechts":"rechts"):st("r",y.r,timed?"Sek.":"Wdh."));
   const ad=dockAdvice(r,it,R,k);
   return `<div class="dock">${rest}
-    ${ad?`<button class="advice" data-advice="${cur}:${k}:${ad.w}"><span><b>Nächster Satz mit ${fmt(ad.w,1)} kg?</b><small>${ad.why}</small></span><i>Übernehmen</i></button>`:""}
+    ${ad?`<button class="advice" data-advice="${cur}:${k}:${ad.w}"><span><b>Nächster Satz mit ${fmtK(ad.w)} kg?</b><small>${ad.why}</small></span><i>Übernehmen</i></button>`:""}
     <div class="dock-hd"><span><b>${esc(EX[it.id].n)}</b></span>${r.undo?`<button class="dkundo" data-dkundo="1" aria-label="Letzten Satz zurücknehmen">↶ Zurück</button>`:""}<span class="muted">${lbl}</span></div>
     <div class="dock-steps${uni&&it.role!=="cardio"?" three":""}">${steps}</div>
     ${timed&&it.role!=="cardio"?`<div class="dock-row"><button class="btn${H?"":" ghost"} big" data-rhold="${cur}:${k}">${H?`<span id="dk-hold">0</span> s · Stopp`:"Stoppuhr"}</button>${H?"":`<button class="btn big" data-rdone="${cur}:${k}">Speichern</button>`}</div>`
@@ -3159,7 +3160,7 @@ function musicHtml(s){
   if(!(NATIVE&&NATIVE.media)) return `<a class="chip" href="${esc(href)}" target="_blank" rel="noopener">♫ Spotify</a>`;
   return `<span class="music" role="group" aria-label="Musik"><a href="${esc(href)}" target="_blank" rel="noopener" aria-label="Playlist in Spotify öffnen">♫</a><button data-media="prev" aria-label="Vorheriger Titel">⏮</button><button data-media="play" aria-label="Wiedergabe oder Pause">⏯</button><button data-media="next" aria-label="Nächster Titel">⏭</button></span>`;
 }
-function plateTxt(w){const bar=state.profile.bar||20, ps=plateSplit(Number(w),bar).out; return ps.length?`Scheiben pro Seite bei ${fmt(w,1)} kg: <b class="mono">${ps.map(fmtP).join(" + ")}</b>`:""}
+function plateTxt(w){const bar=state.profile.bar||20, ps=plateSplit(Number(w),bar).out; return ps.length?`Scheiben pro Seite bei ${fmtK(w)} kg: <b class="mono">${ps.map(fmtP).join(" + ")}</b>`:""}
 function rowCheck(i,k){
   const r=ui.run, s=runSession(r), it=s.items[i], y=r.rows[i].sets[k];
   y.done=!y.done; r.last=Date.now(); r.undo=y.done?[i,k]:null; ui.finAsk=null; if(!y.done) return;
@@ -3383,13 +3384,13 @@ function viewFortschritt(){
         <label class="f" for="bwv">Gewicht<input id="bwv" type="number" step="0.1" min="30" max="300" value="${bw.length?Math.round(bw[bw.length-1].v*10)/10:p.weight}" style="width:120px"></label>
         <label class="f" for="bwd">Datum<input id="bwd" type="date" value="${todayIso}"></label>
         <button class="btn" type="submit" style="align-self:flex-end">Eintragen</button>
-        ${bwDelta!==null?`<span class="small muted" style="align-self:flex-end">${bwDelta>0?"+":""}${fmt(bwDelta,1)} kg seit ${parseIso(bw[0].d).getDate()}.${parseIso(bw[0].d).getMonth()+1}.</span>`:""}
+        ${bwDelta!==null?`<span class="small muted" style="align-self:flex-end">${bwDelta>0?"+":""}${fmtK(bwDelta)} kg seit ${parseIso(bw[0].d).getDate()}.${parseIso(bw[0].d).getMonth()+1}.</span>`:""}
       </form>
       ${lineChart(bw.map(x=>({d:x.d,v:x.v})),"kg")}
       ${bodyCompHtml(bw)}
     </section>
     <section class="panel stack"><h3>Bestleistungen</h3>
-        ${PR.length?`<ul class="prlist">${prShow.map(([id,x])=>`<li><button data-hist="${id}"><span><b>${esc(EX[id].n)}</b><small>${fmt(x.w,1)} kg × ${x.r}</small></span><span class="mono"><b>${fmt(x.e,1)}</b><small>kg 1RM</small></span></button></li>`).join("")}</ul>
+        ${PR.length?`<ul class="prlist">${prShow.map(([id,x])=>`<li><button data-hist="${id}"><span><b>${esc(EX[id].n)}</b><small>${fmtK(x.w)} kg × ${x.r}</small></span><span class="mono"><b>${fmt(x.e,1)}</b><small>kg 1RM</small></span></button></li>`).join("")}</ul>
         ${PR.length>5?`<button class="linkbtn small" data-prall="1" style="align-self:flex-start">${ui.prAll?"Weniger anzeigen":`Alle ${PR.length} anzeigen`}</button>`:""}<p class="small muted" style="margin:0">1RM geschätzt nach Epley aus Sätzen bis 12 Wiederholungen. Tippe auf eine Übung für ihren Verlauf.</p>`:`<p class="small muted" style="margin:0">Erscheinen, sobald du Sätze mit Gewicht speicherst.</p>`}
     </section>
     <section class="panel stack"><h3>Abzeichen</h3>

@@ -250,7 +250,7 @@ object Motion : SensorEventListener {
         val d = times.zipWithNext { x, y -> (y - x) / 1000.0 }
         if (d.size < 2) return "$counted gezählt"
         val avg = d.average()
-        var s = "$counted gezählt · Ø " + String.format(Locale.GERMAN, "%.1f", avg) + " s/Wdh."
+        var s = "$counted gezählt · Ø " + String.format(Locale.US, "%.1f", avg) + " s/Wdh."
         // Letzte Wiederholungen deutlich langsamer als die ersten: Zeichen, dass du nah am Versagen warst
         if (d.size >= 4) {
             val k = (d.size / 3).coerceAtLeast(1)

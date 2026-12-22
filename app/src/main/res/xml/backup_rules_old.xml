@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- WebView-Speicher: enthält den API-Schlüssel. Die App-Daten liegen zusätzlich in files/state und kommen von dort zurück. -->
+    <exclude domain="root" path="app_webview/" />
+    <!-- Messdateien der Uhr: zu gross, sie würden die ganze Sicherung verhindern (Grenze 25 MB) -->
+    <exclude domain="file" path="motion/" />
+</full-backup-content>

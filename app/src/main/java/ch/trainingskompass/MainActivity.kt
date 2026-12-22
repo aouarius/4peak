@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.widget.FrameLayout
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -33,8 +34,14 @@ import com.google.android.gms.wearable.Wearable
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -53,8 +60,8 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private val hr by lazy {
         HrSensor(
             this,
-            onHr = { bpm -> runOnUiThread { web.evaluateJavascript("window.onNativeHr && window.onNativeHr($bpm)", null) } },
-            onStatus = { text, ok -> runOnUiThread { web.evaluateJavascript("window.onNativeHrStatus && window.onNativeHrStatus(${JSONObject.quote(text)},$ok)", null) } },
+            onHr = { bpm -> runOnUiThread { js("window.onNativeHr && window.onNativeHr($bpm)") } },
+            onStatus = { text, ok -> runOnUiThread { js("window.onNativeHrStatus && window.onNativeHrStatus(${JSONObject.quote(text)},$ok)") } },
         )
     }
 
@@ -65,13 +72,19 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private val btPermissionRequest =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
             if (res.values.all { it }) hr.connect()
-            else web.evaluateJavascript("window.onNativeHrStatus && window.onNativeHrStatus(${JSONObject.quote("Ohne Bluetooth-Freigabe kann die App den Gurt nicht finden.")},false)", null)
+            else js("window.onNativeHrStatus && window.onNativeHrStatus(${JSONObject.quote("Ohne Bluetooth-Freigabe kann die App den Gurt nicht finden.")},false)")
         }
 
     private val notifyPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-            web.evaluateJavascript("window.onNotifyPermission && window.onNotifyPermission($ok)", null)
+            js("window.onNotifyPermission && window.onNotifyPermission($ok)")
         }
+
+    /** Ruft die Seite auf; nach dem Schliessen kommen Antworten (KI, Uhr, Health Connect) ins Leere statt zum Absturz. */
+    private fun js(code: String, done: ((String?) -> Unit)? = null) {
+        if (isDestroyed || !::web.isInitialized) return
+        web.evaluateJavascript(code) { done?.invoke(it) }
+    }
 
     /** Teller-Foto: verkleinert als JPEG (Base64) gemerkt, bis die KI-Schätzung läuft */
     private var mealPhoto: String? = null
@@ -80,17 +93,17 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private val takeMeal =
         registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
             val u = mealUri
-            if (ok && u != null) deliverMealPhoto(u) else web.evaluateJavascript("window.onMealPhoto && window.onMealPhoto(null)", null)
+            if (ok && u != null) deliverMealPhoto(u) else js("window.onMealPhoto && window.onMealPhoto(null)")
         }
 
     private val pickMeal =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) deliverMealPhoto(uri) else web.evaluateJavascript("window.onMealPhoto && window.onMealPhoto(null)", null)
+            if (uri != null) deliverMealPhoto(uri) else js("window.onMealPhoto && window.onMealPhoto(null)")
         }
 
     private fun deliverMealPhoto(uri: android.net.Uri) {
         lifecycleScope.launch {
-            val b64 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val b64 = withContext(Dispatchers.IO) {
                 runCatching {
                     // ImageDecoder dreht das Bild nach EXIF; lange Seite auf 1280 px für die KI
                     val src = android.graphics.ImageDecoder.createSource(contentResolver, uri)
@@ -107,7 +120,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             mealPhoto = b64
             runCatching { java.io.File(cacheDir, "meal").listFiles()?.forEach { it.delete() } }
             val arg = if (b64 == null) "null" else JSONObject.quote("data:image/jpeg;base64,$b64")
-            web.evaluateJavascript("window.onMealPhoto && window.onMealPhoto($arg)", null)
+            js("window.onMealPhoto && window.onMealPhoto($arg)")
         }
     }
 
@@ -137,7 +150,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         val d = pendingStart ?: return
         if (!pageReady) return
         pendingStart = null
-        web.evaluateJavascript("window.onNativeStart && window.onNativeStart(${JSONObject.quote(d)})", null)
+        js("window.onNativeStart && window.onNativeStart(${JSONObject.quote(d)})")
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -153,58 +166,38 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     // Datensicherung: Die Seite liefert den Inhalt, Android fragt nach dem Speicherort.
     private var pendingBackup: String? = null
 
+    // Immer nur ein Abholen von der Uhr gleichzeitig
+    private val motionLock = Mutex()
+    private val logLock = Mutex()
+
     private val createBackup =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             val json = pendingBackup
             pendingBackup = null
-            val ok = uri != null && json != null && runCatching {
-                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-            }.isSuccess
-            web.evaluateJavascript("window.onBackupSaved && window.onBackupSaved(${if (ok) "true" else if (uri == null) "null" else "false"})", null)
+            lifecycleScope.launch {
+                val ok = uri != null && json != null && withContext(Dispatchers.IO) {
+                    runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(json.toByteArray(Charsets.UTF_8)) } }.isSuccess
+                }
+                js("window.onBackupSaved && window.onBackupSaved(${if (ok) "true" else if (uri == null) "null" else "false"})")
+            }
         }
 
     private val openBackupLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@registerForActivityResult
-            val text = runCatching {
-                contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
-            }.getOrNull()
-            web.evaluateJavascript("window.onBackupLoaded && window.onBackupLoaded(${JSONObject.quote(text ?: "")})", null)
+            lifecycleScope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    runCatching { contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+                }
+                js("window.onBackupLoaded && window.onBackupLoaded(${JSONObject.quote(text ?: "")})")
+            }
         }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) pendingStart = intent.getStringExtra(Reminders.EXTRA_START)
-        web = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = true
-            settings.mediaPlaybackRequiresUserGesture = false
-            addJavascriptInterface(Bridge(), "TKNative")
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    val url = request.url
-                    if (url.scheme == "http" || url.scheme == "https") {
-                        // Videos, Spotify und Quellen in der passenden App bzw. im Browser öffnen
-                        runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
-                        return true
-                    }
-                    return false
-                }
-
-                override fun onPageFinished(view: WebView, url: String) {
-                    pageReady = true
-                    startupHealth()
-                    pullWatchLogs()
-                    pullLeftover()
-                    pullLive()
-                    pullMotion()
-                    deliverMotionSets()
-                    deliverStart()
-                }
-            }
-        }
+        web = buildWeb()
         // Die WebView beachtet kein eigenes Padding, deshalb hält ein Rahmen sie von
         // Statusleiste, Navigationstasten und Tastatur fern.
         root = FrameLayout(this).apply {
@@ -219,12 +212,12 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         }
         setContentView(root)
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
-        else web.loadUrl("file:///android_asset/index.html")
+        else web.loadUrl(PAGE)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Die Web-App entscheidet: Tab zurück, bei laufendem Training nur in den Hintergrund, sonst schliessen
-                web.evaluateJavascript("window.onNativeBack ? window.onNativeBack() : 'exit'") { res ->
+                js("window.onNativeBack ? window.onNativeBack() : 'exit'") { res ->
                     when (res?.trim('"')) {
                         "ok" -> Unit
                         "bg" -> moveTaskToBack(true)
@@ -233,6 +226,47 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 }
             }
         })
+    }
+
+    private fun buildWeb(): WebView = WebView(this).apply {
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.allowFileAccess = true
+        settings.mediaPlaybackRequiresUserGesture = false
+        addJavascriptInterface(Bridge(), "TKNative")
+        webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.scheme == "file" && url.path?.startsWith("/android_asset/") == true) return false
+                // Videos, Spotify und Quellen in der passenden App bzw. im Browser öffnen. In der App selbst läuft nur
+                // die eigene Seite, denn nur sie darf an die Brücke TKNative.
+                if (url.scheme in listOf("http", "https", "mailto", "spotify")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
+                return true
+            }
+
+            /** Android hat die Seite beendet (z. B. zu wenig Speicher): neu laden statt abstürzen. Der Stand ist gespeichert. */
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (view !== web || isDestroyed) return true
+                pageReady = false
+                root.removeView(view)
+                view.destroy()
+                web = buildWeb()
+                root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                web.loadUrl(PAGE)
+                return true
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                pageReady = true
+                startupHealth()
+                pullWatchLogs()
+                pullLeftover()
+                pullLive()
+                pullMotion()
+                deliverMotionSets()
+                deliverStart()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -257,6 +291,9 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
 
     override fun onDestroy() {
         if (isFinishing) hr.disconnect()
+        // Sonst lebt die alte Seite im Hintergrund weiter und könnte einen veralteten Stand speichern
+        root.removeView(web)
+        web.destroy()
         super.onDestroy()
     }
 
@@ -276,7 +313,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
 
     private fun deliverLive(json: String) {
         if (!pageReady) return
-        web.evaluateJavascript("window.onWatchLive && window.onWatchLive(${JSONObject.quote(json)})", null)
+        js("window.onWatchLive && window.onWatchLive(${JSONObject.quote(json)})")
     }
 
     /** Beim Öffnen: Läuft auf der Uhr ein Training, steigt die App auf dem gleichen Stand ein. */
@@ -312,17 +349,20 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     buffer.release()
                 }
             }
-            if (arr.length() > 0) web.evaluateJavascript("window.onLiveLeftover && window.onLiveLeftover($arr)", null)
+            if (arr.length() > 0) js("window.onLiveLeftover && window.onLiveLeftover($arr)")
         }
     }
 
     /** Kopfzeilen der Messdateien (Übung, Gewicht, Wiederholungen, Zeit): damit lassen sich verlorene Trainings zurückholen. */
     private fun deliverMotionSets() {
         lifecycleScope.launch {
-            val arr = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val arr = withContext(Dispatchers.IO) {
                 val out = JSONArray()
                 val head = Regex("# ex=(\\S+) logged=(\\d+) counted=(\\d+) w=([\\d.]+)")
+                // Die Seite schaut nur 30 Tage zurück
+                val since = System.currentTimeMillis() - 31L * 24 * 3600_000
                 for (f in motionFiles()) runCatching {
+                    if ((f.name.substringBefore('_').toLongOrNull() ?: 0L) < since) return@runCatching
                     val line = java.util.zip.GZIPInputStream(f.inputStream()).bufferedReader().use { it.readLine() } ?: return@runCatching
                     val m = head.find(line) ?: return@runCatching
                     val (ex, r, c, w) = m.destructured
@@ -330,38 +370,46 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 }
                 out
             }
-            if (arr.length() > 0) web.evaluateJavascript("window.onMotionSets && window.onMotionSets($arr)", null)
+            if (arr.length() > 0) js("window.onMotionSets && window.onMotionSets($arr)")
         }
     }
 
     /** Bewegungsdaten der Uhr (gepackte CSV je Satz) abholen, in filesDir/motion ablegen und den Eintrag löschen. */
     private fun pullMotion() {
-        lifecycleScope.launch {
-            val items = runCatching {
-                val buffer = dataClient.dataItems.await()
-                try {
-                    buffer.filter { it.uri.path?.startsWith(MOTION_PATH) == true }.mapNotNull { item ->
-                        val asset = DataMapItem.fromDataItem(item).dataMap.getAsset("csv") ?: return@mapNotNull null
-                        Triple(item.uri, item.uri.lastPathSegment ?: return@mapNotNull null, asset)
-                    }
-                } finally {
-                    buffer.release()
+        lifecycleScope.launch { motionLock.withLock { fetchMotion() } }
+    }
+
+    private suspend fun fetchMotion() {
+        val items = runCatching {
+            val buffer = dataClient.dataItems.await()
+            try {
+                buffer.filter { it.uri.path?.startsWith(MOTION_PATH) == true }.mapNotNull { item ->
+                    val asset = DataMapItem.fromDataItem(item).dataMap.getAsset("csv") ?: return@mapNotNull null
+                    Triple(item.uri, item.uri.lastPathSegment ?: return@mapNotNull null, asset)
                 }
-            }.getOrDefault(emptyList())
-            if (items.isEmpty()) return@launch
-            val dir = java.io.File(filesDir, "motion").apply { mkdirs() }
-            var n = 0
-            for ((uri, name, asset) in items) {
-                val ok = runCatching {
-                    val fd = dataClient.getFdForAsset(asset).await()
-                    fd.inputStream.use { inp -> java.io.File(dir, "$name.gz").outputStream().use { inp.copyTo(it) } }
-                }.isSuccess
-                if (ok) { n++; runCatching { dataClient.deleteDataItems(uri).await() } }
+            } finally {
+                buffer.release()
             }
-            if (n > 0 && pageReady) {
-                web.evaluateJavascript("window.onMotionCount && window.onMotionCount(${motionFiles().size})", null)
-                deliverMotionSets()
-            }
+        }.getOrDefault(emptyList())
+        if (items.isEmpty()) return
+        val dir = java.io.File(filesDir, "motion").apply { mkdirs() }
+        var n = 0
+        for ((uri, name, asset) in items) {
+            val ok = runCatching {
+                val fd = dataClient.getFdForAsset(asset).await()
+                withContext(Dispatchers.IO) {
+                    // Erst fertig schreiben, dann umbenennen: eine halbe Datei darf das Original auf der Uhr nicht ersetzen
+                    val part = java.io.File(dir, "$name.part")
+                    fd.inputStream.use { inp -> part.outputStream().use { inp.copyTo(it) } }
+                    check(part.length() > 0 && part.renameTo(java.io.File(dir, "$name.gz")))
+                }
+            }.isSuccess
+            if (ok) { n++; runCatching { dataClient.deleteDataItems(uri).await() } }
+        }
+        withContext(Dispatchers.IO) { motionFiles().dropLast(KEEP_MOTION).forEach { it.delete() } }
+        if (n > 0 && pageReady) {
+            js("window.onMotionCount && window.onMotionCount(${motionFiles().size})")
+            deliverMotionSets()
         }
     }
 
@@ -370,8 +418,8 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     // Export der Bewegungsdaten als ZIP (eine CSV je Satz), Speicherort wählt Android
     private val createMotionZip =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-            if (uri == null) { web.evaluateJavascript("window.onMotionExported && window.onMotionExported(null)", null); return@registerForActivityResult }
-            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (uri == null) { js("window.onMotionExported && window.onMotionExported(null)"); return@registerForActivityResult }
+            lifecycleScope.launch(Dispatchers.IO) {
                 val files = motionFiles()
                 val ok = runCatching {
                     contentResolver.openOutputStream(uri, "wt")!!.use { os ->
@@ -384,38 +432,41 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                         }
                     }
                 }.isSuccess
-                runOnUiThread { web.evaluateJavascript("window.onMotionExported && window.onMotionExported(${if (ok) files.size else "false"})", null) }
+                runOnUiThread { js("window.onMotionExported && window.onMotionExported(${if (ok) files.size else "false"})") }
             }
         }
 
-    /** Holt alle von der Uhr gespeicherten Trainings, übergibt sie der Seite und löscht sie danach. */
+    /**
+     * Holt alle von der Uhr gespeicherten Trainings, übergibt sie der Seite und löscht sie danach.
+     * Jedes einzeln: ein unlesbares darf die anderen nicht aufhalten und wird selbst nie gelöscht.
+     */
     private fun pullWatchLogs() {
         if (!pageReady) return
-        lifecycleScope.launch {
-            val found = runCatching {
-                val buffer = dataClient.dataItems.await()
-                try {
-                    buffer.filter { it.uri.path?.startsWith(LOG_PATH) == true }.mapNotNull { item ->
-                        val json = DataMapItem.fromDataItem(item).dataMap.getString("json") ?: return@mapNotNull null
-                        item.uri to json
-                    }
-                } finally {
-                    buffer.release()
-                }
-            }.getOrDefault(emptyList())
-            if (found.isEmpty()) return@launch
+        lifecycleScope.launch { logLock.withLock { fetchWatchLogs() } }
+    }
 
-            val arr = JSONArray()
-            found.forEach { (_, json) ->
-                runCatching { arr.put(JSONObject(json)) }
-                StateStore.keepLog(this@MainActivity, json)
+    private suspend fun fetchWatchLogs() {
+        val found = runCatching {
+            val buffer = dataClient.dataItems.await()
+            try {
+                buffer.filter { it.uri.path?.startsWith(LOG_PATH) == true }.mapNotNull { item ->
+                    val json = DataMapItem.fromDataItem(item).dataMap.getString("json") ?: return@mapNotNull null
+                    item.uri to json
+                }
+            } finally {
+                buffer.release()
             }
-            web.evaluateJavascript("window.onWatchSessions ? window.onWatchSessions($arr) : null") { result ->
-                // Nur löschen, wenn die Seite die Daten angenommen hat
-                if (result != null && result != "null") {
-                    lifecycleScope.launch { found.forEach { (uri, _) -> runCatching { dataClient.deleteDataItems(uri).await() } } }
+        }.getOrDefault(emptyList())
+        for ((uri, json) in found) {
+            withContext(Dispatchers.IO) { StateStore.keepLog(this@MainActivity, json) }
+            val log = runCatching { JSONObject(json) }.getOrNull() ?: continue
+            // Antwortet die Seite nicht (z. B. gerade neu geladen), bleibt das Training liegen und kommt beim nächsten Mal
+            val taken = kotlinx.coroutines.withTimeoutOrNull(10_000) {
+                suspendCancellableCoroutine<String?> { c ->
+                    js("window.onWatchSessions ? window.onWatchSessions([$log]) : null") { if (c.isActive) c.resume(it) }
                 }
             }
+            if (taken != null && taken != "null") runCatching { dataClient.deleteDataItems(uri).await() }
         }
     }
 
@@ -442,7 +493,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     ?.let { obj.put("watch", JSONObject(it)) }
             } finally { buffer.release() }
         }
-        web.evaluateJavascript("window.onNativeHealth && window.onNativeHealth($obj)", null)
+        js("window.onNativeHealth && window.onNativeHealth($obj)")
     }
 
     /** Öffnet den Barcode-Scanner der Google-Play-Dienste (braucht keine Kamera-Berechtigung der App). */
@@ -463,7 +514,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     }
 
     private fun sendBarcode(obj: JSONObject) {
-        web.evaluateJavascript("window.onBarcode && window.onBarcode($obj)", null)
+        js("window.onBarcode && window.onBarcode($obj)")
     }
 
     inner class Bridge {
@@ -501,7 +552,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 }.getOrDefault(emptySet())
                 val arr = JSONArray()
                 nodes.forEach { arr.put(JSONObject().put("name", it.displayName).put("near", it.isNearby).put("app", it.id in withApp)) }
-                web.evaluateJavascript("window.onWatchStatus && window.onWatchStatus($arr)", null)
+                js("window.onWatchStatus && window.onWatchStatus($arr)")
             }
         }
 
@@ -539,7 +590,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             runOnUiThread {
                 if (Build.VERSION.SDK_INT < 33 ||
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-                ) web.evaluateJavascript("window.onNotifyPermission && window.onNotifyPermission(true)", null)
+                ) js("window.onNotifyPermission && window.onNotifyPermission(true)")
                 else notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
@@ -556,7 +607,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         fun disconnectHr() {
             runOnUiThread {
                 hr.disconnect()
-                web.evaluateJavascript("window.onNativeHr && window.onNativeHr(0); window.onNativeHrStatus && window.onNativeHrStatus('Getrennt',false)", null)
+                js("window.onNativeHr && window.onNativeHr(0); window.onNativeHrStatus && window.onNativeHrStatus('Getrennt',false)")
             }
         }
 
@@ -576,7 +627,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         /** Anzahl gespeicherter Bewegungsdaten-Sätze; Antwort über window.onMotionCount(n) */
         @JavascriptInterface
         fun motionCount() {
-            runOnUiThread { pullMotion(); web.evaluateJavascript("window.onMotionCount && window.onMotionCount(${motionFiles().size})", null) }
+            runOnUiThread { pullMotion(); js("window.onMotionCount && window.onMotionCount(${motionFiles().size})") }
         }
 
         @JavascriptInterface
@@ -605,7 +656,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             lifecycleScope.launch {
                 val res = runCatching { AiCoach.ask(key, system, user, effort) }
                     .getOrElse { e -> JSONObject().put("error", "Die KI hat nicht geantwortet (${e.javaClass.simpleName}).") }
-                web.evaluateJavascript("window.onAiResult && window.onAiResult(${JSONObject.quote(id)}, ${JSONObject.quote(res.toString())})", null)
+                js("window.onAiResult && window.onAiResult(${JSONObject.quote(id)}, ${JSONObject.quote(res.toString())})")
             }
         }
 
@@ -623,7 +674,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     } else {
                         pickMeal.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
-                }.onFailure { web.evaluateJavascript("window.onMealPhoto && window.onMealPhoto(null)", null) }
+                }.onFailure { js("window.onMealPhoto && window.onMealPhoto(null)") }
             }
         }
 
@@ -638,7 +689,7 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 val res = if (img == null) JSONObject().put("error", "Das Foto ist nicht mehr da, bitte nochmals aufnehmen.")
                 else runCatching { AiCoach.ask(key, system, user, "low", img) }
                     .getOrElse { e -> JSONObject().put("error", "Die KI hat nicht geantwortet (${e.javaClass.simpleName}).") }
-                web.evaluateJavascript("window.onAiResult && window.onAiResult(${JSONObject.quote(id)}, ${JSONObject.quote(res.toString())})", null)
+                js("window.onAiResult && window.onAiResult(${JSONObject.quote(id)}, ${JSONObject.quote(res.toString())})")
             }
         }
 
@@ -674,6 +725,9 @@ class MainActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         /** Ist die App gerade zu sehen? */
         @Volatile var visible = false
 
+        private const val PAGE = "file:///android_asset/index.html"
+        /** So viele Messdateien bleiben auf dem Handy (gut ein Jahr Training) */
+        private const val KEEP_MOTION = 4000
         const val PLAN_PATH = "/plan"
         /** Von der Uhr-App angemeldet (wear/res/values/wear.xml) */
         const val WATCH_CAPABILITY = "fourpeak_watch"

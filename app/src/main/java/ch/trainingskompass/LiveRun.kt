@@ -121,19 +121,24 @@ class LiveRunService : Service() {
         private const val EXTRA = "json"
         private const val MAX_REST = 15 * 60_000L
         @Volatile private var running = false
+        @Volatile private var starts = 0
 
         fun update(ctx: Context, json: String) {
             val i = Intent(ctx, LiveRunService::class.java)
             if (json.isEmpty()) {
                 // Ein eben erst gestarteter Dienst muss sich zuerst anmelden, sonst beendet Android die App
-                if (running) ctx.stopService(i) else Handler(Looper.getMainLooper()).postDelayed({ ctx.stopService(i) }, 1500)
+                val seen = starts
+                if (running) ctx.stopService(i)
+                else Handler(Looper.getMainLooper()).postDelayed({ if (seen == starts) ctx.stopService(i) }, 1500)
                 return
             }
             if (Build.VERSION.SDK_INT >= 33 &&
                 ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return
-            // Aus dem Hintergrund darf ein neuer Dienst nicht immer starten; dann geht es beim nächsten Öffnen weiter
-            runCatching { ctx.startForegroundService(i.putExtra(EXTRA, json)) }
+            i.putExtra(EXTRA, json)
+            // Neu starten nur, wenn die App zu sehen ist: aus dem Hintergrund verbietet Android das und beendet sie sonst
+            if (running) runCatching { ctx.startService(i) }
+            else if (MainActivity.visible) { starts++; runCatching { ctx.startForegroundService(i) } }
         }
     }
 }

@@ -39,8 +39,9 @@ object StateStore {
     /** Jedes von der Uhr empfangene Training zusätzlich roh aufheben */
     fun keepLog(ctx: Context, json: String) {
         runCatching {
-            val o = JSONObject(json)
-            val name = "uhr-${o.optString("date")}-${o.optString("at").filter { it.isLetterOrDigit() }}.json"
+            val o = runCatching { JSONObject(json) }.getOrNull()
+            val name = if (o == null) "uhr-0-unlesbar-${json.hashCode()}.json"
+            else "uhr-${o.optString("date").filter { it.isLetterOrDigit() || it == '-' }}-${o.optString("at").filter { it.isLetterOrDigit() }}.json"
             write(AtomicFile(File(dir(ctx), name)), json)
             prune(ctx, "uhr-", KEEP_LOGS)
         }
