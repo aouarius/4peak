@@ -3,7 +3,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20108%20108%22%3E%3Crect%20width%3D%22108%22%20height%3D%22108%22%20rx%3D%2224%22%20fill%3D%22%2324282e%22/%3E%3Cpath%20d%3D%22M52.00%2C34.49%20L30.06%2C65.75%20L47.02%2C65.75%20L47.02%2C73.51%20L78.06%2C73.51%20Z%20M52.23%2C35.82%20L52.23%2C73.51%20M52.23%2C61.09%20L57.21%2C61.09%20L57.21%2C65.75%20L52.23%2C65.75%20M47.13%2C48.90%20L38.37%2C61.32%20L47.13%2C61.32%20Z%20M52.23%2C53.89%20L59.43%2C45.80%22%20fill%3D%22none%22%20stroke%3D%22%23b450ff%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: Trainingsbuch mit Reiter oben, Inhalt in einer Spalte; Farben der Einheiten nach dem Hantelscheiben-Code (rot 25, blau 20, gelb 15, grün 10 kg). */
 :root{
@@ -339,7 +339,7 @@ table.sets tr.t-w .stbtn{color:var(--yellow)}table.sets tr.t-d .stbtn{color:var(
 .music a{color:#1DB954;font-weight:700}
 .music button+button,.music a+button{border-left:1px solid var(--line)}
 
-/* ---------- Design 3: Vorbilder Things 3 und Gentler Streak (Apple Design Award), Apple Fitness (Ringe), Revolut (große Zahlen), Linear (dunkles Design), Duolingo (Abzeichen) ---------- */
+/* ---------- Design 3: Vorbilder Things 3 und Gentler Streak (Apple Design Award), Apple Fitness (Ringe), Revolut (grosse Zahlen), Linear (dunkles Design), Duolingo (Abzeichen) ---------- */
 :root{
   --bg:#F2F3F7; --surface:#FFFFFF; --sunk:#EEF0F5; --ink:#0E1116; --muted:#667085; --line:#E6E8EF;
   --accent:#3A5BFF; --accent-ink:#FFFFFF; --soft:rgba(58,91,255,.10); --accent2:#8B5CF6;
@@ -494,6 +494,158 @@ a.chip{text-decoration:none;color:var(--ink)}
 .exbody{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px;border-top:1px solid var(--line);padding-top:12px}
 .exbody ol{margin:0;padding-left:20px;font-size:.9rem;line-height:1.45}
 .exitem.blocked summary b{opacity:.6}
+/* ---------- Design 4: heute zuerst, ein klarer nächster Schritt, Bedienung mit dem Daumen, Trends statt Tageswerte ---------- */
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+.todaypg{margin-top:12px;gap:12px}
+.stack>.panel,.stack>.tiles{min-width:0}
+small{font-size:.72em;font-weight:600;color:var(--muted)}
+.btn.big{min-height:54px;border-radius:18px;font-size:1.05rem;font-weight:800;width:100%}
+.btn.ghost{box-shadow:none}
+/* Heute */
+.hero{background:var(--grad);padding:20px;border-radius:28px}
+.hero::after{right:-70px;top:-90px;width:230px;height:230px;background:rgba(255,255,255,.09)}
+.hero.calm{box-shadow:none}
+.hero h2{font-size:2rem;line-height:1.1;margin:6px 0;position:relative;z-index:1}
+.hero .meta{font-size:.95rem;position:relative;z-index:1}
+.hero .go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:20px;border-radius:18px;font-size:1.08rem;color:#2B2F8F;position:relative;z-index:1;transition:transform .12s}
+.hero .go:active{transform:scale(.98)}
+.week{padding:14px 16px}
+.week-hd{display:flex;align-items:baseline;gap:10px}
+.week-hd .muted{margin-right:auto}
+.weekrow{display:grid;grid-template-columns:repeat(7,1fr);margin:10px -6px 0}
+.wday{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:56px}
+.wday span{font-size:.72rem;font-weight:700;color:var(--muted)}
+.wday i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+.wday.plan i{box-shadow:inset 0 0 0 2px var(--accent)}
+.wday.act i{background:color-mix(in srgb,var(--green) 18%,transparent)}
+.wday.done i{background:var(--grad);color:#fff}
+.wday.today span{color:var(--accent)}
+.wday.sel i{outline:2px solid var(--ink);outline-offset:2px}
+.ttiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.ttile{border:0;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0}
+.ttile .tl{font-size:.75rem;text-transform:none;letter-spacing:0}
+.ttile b{font-size:1.25rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.ttile small{font-size:.68rem;letter-spacing:0}
+.tbar{height:5px;border-radius:9px;background:var(--sunk);overflow:hidden;margin-top:auto}
+.tbar i{display:block;height:100%;border-radius:9px}
+.tsub{font-size:.72rem;color:var(--muted);font-weight:600;margin-top:auto}
+:root[data-theme="dark"] .ttile{border:1px solid var(--line)}
+.day .lbl{display:none}
+.day{min-height:46px}
+.day.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.rescue{margin-bottom:12px;border:2px solid var(--accent)!important}
+.tl{text-transform:none;letter-spacing:0;font-size:.78rem}
+.coach-ic{box-shadow:none}
+.feel{flex:1;font-size:1.35rem;min-height:46px;padding:4px}
+.coachtip .chip.feel{background:var(--surface)}
+.coachtip .chip.feel.on{background:var(--grad)}
+.exlist .linkbtn{color:var(--ink);font-weight:700}
+.exlist li{padding:11px 0}
+/* Knöpfe in Karten: gross genug für den Daumen */
+.btn.small{min-height:38px;padding:6px 14px;font-size:.86rem}
+.chip{min-height:36px;padding:6px 13px}
+.linkbtn.small{min-height:32px}
+/* Training vor dem Start */
+.startdock{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin-top:14px;z-index:5}
+.startdock .btn{box-shadow:0 10px 28px rgba(58,91,255,.35)}
+/* Laufendes Training */
+body.running .bnav,body.running header.top{display:none}
+body.running .wrap{padding-bottom:calc(300px + env(safe-area-inset-bottom,0px))}
+body.running #view{margin-top:0}
+.runhead{top:8px;gap:16px;padding:10px 12px;overflow:hidden;border-radius:20px}
+.runhead span{text-transform:none;letter-spacing:0;font-size:.72rem}
+.runhead b{font-size:1.08rem}
+.runmin{border:0;background:var(--sunk);width:42px;height:42px;border-radius:14px;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--ink)}
+.runprog{position:absolute;left:0;bottom:0;height:3px;background:var(--grad);transition:width .3s}
+.runhead .btn.ghost{background:var(--sunk);border-color:transparent}
+.excard,.exmini{scroll-margin-top:84px}
+.excard h3{font-size:1.2rem;font-weight:800}
+.excard h3 .linkbtn{color:var(--ink)}
+.exmini{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--surface);border-radius:18px;padding:11px 14px;text-align:left;cursor:pointer;color:var(--ink)}
+.exmini i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:800;font-size:.82rem;color:var(--muted)}
+.exmini.done i{background:var(--green);color:#fff}
+.exmini span{min-width:0;display:flex;flex-direction:column}
+.exmini b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exmini small{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stack:has(>.exmini){gap:8px}
+table.sets th{text-transform:none;letter-spacing:0;font-size:.74rem}
+table.sets td{border-top:0;padding:3px 2px;vertical-align:middle}
+table.sets td.prev{font-size:.84rem}
+table.sets input{min-height:44px;font-size:1.05rem;border-radius:12px}
+.stbtn{width:34px;height:44px;background:none}
+.rchk{width:42px;height:44px;border-radius:12px;font-size:1.05rem}
+table.sets tr.done td:first-child{border-radius:12px 0 0 12px}
+table.sets tr.done td:last-child{border-radius:0 12px 12px 0}
+.dock{position:fixed;z-index:25;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--surface);border-radius:26px 26px 0 0;box-shadow:0 0 0 1px var(--line),0 -10px 36px rgba(16,24,40,.16);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+:root[data-theme="dark"] .dock{border-top:1px solid var(--line);background:#1A1C25}
+body:has(#view input:focus) .dock{display:none}
+.dock-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600;font-size:.92rem}
+.dock-hd>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dock-hd>span.muted{flex:none}
+.dock-hd>b{font-size:1.7rem;letter-spacing:-.03em;line-height:1}
+.dock-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dock-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:10px}
+.dkst{display:flex;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:18px;padding:5px}
+.dkst button{border:0;background:var(--surface);width:46px;height:50px;border-radius:14px;font-size:1.5rem;font-weight:600;cursor:pointer;color:var(--ink);flex:none}
+.dkst button:active{background:var(--accent);color:var(--accent-ink)}
+.dkst span{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:0}
+.dkst b{font-size:1.6rem;font-weight:800;letter-spacing:-.04em}
+.dkst small{font-size:.72rem}
+.dock-steps.three{gap:6px}
+.dock-steps.three .dkst button{width:32px}
+.dock-steps.three .dkst b{font-size:1.25rem}
+.dock-rest{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;border-radius:18px;padding:6px 6px 6px 14px;background:var(--soft);font-weight:700}
+.dock-rest>*{position:relative}
+.dock-rest i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--accent) 24%,transparent);transition:width .25s linear}
+.dock-rest b{font-size:1.5rem;letter-spacing:-.03em;margin-right:auto}
+.dock-rest button{border:0;border-radius:13px;min-height:42px;padding:0 14px;background:var(--surface);font-weight:700;cursor:pointer;color:var(--ink)}
+.finask{padding:0;border:0!important;box-shadow:none}
+.wucard .wutime{display:none}
+/* Fortschritt */
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.strength,.prlist{display:flex;flex-direction:column;list-style:none;margin:0;padding:0}
+.strength button,.prlist button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 0;text-align:left;cursor:pointer;color:var(--ink)}
+.strength button+button,.prlist li+li button{border-top:1px solid var(--line)}
+.sn,.prlist span{display:flex;flex-direction:column;min-width:0;flex:1}
+.sn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sn small,.prlist small{font-size:.78rem}
+.prlist span.mono{flex:none;align-items:flex-end}
+.prlist span.mono b{font-size:1.1rem;font-weight:800}
+.strength svg{flex:none}
+.strength polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.strength circle{fill:var(--accent)}
+.sd{flex:none;min-width:52px;text-align:right;color:var(--muted)}
+.sd.up{color:var(--green)}
+.mrow{grid-template-columns:84px minmax(0,1fr) 58px}
+.chartwrap .dotm.pale{opacity:.35}
+.chartwrap .line{stroke-width:3}
+.medal i{font-weight:800;font-size:1.05rem;letter-spacing:-.03em;box-shadow:none;grid-auto-flow:row;align-content:center;line-height:1}
+.medal i small{color:inherit;font-size:.58rem}
+/* Ernährung */
+.foodform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.foodform .fwrap{grid-column:1/4}
+.foodform input{width:100%;min-width:0;min-height:44px}
+.foodform .btn{grid-column:1/-1;min-height:48px}
+[data-fdel]{min-width:34px;min-height:34px;text-align:center;color:var(--muted)}
+.fold>summary{cursor:pointer;font-weight:700;padding:14px 16px;background:var(--surface);border-radius:20px;list-style:none;display:flex;justify-content:space-between}
+.fold>summary::after{content:"+";font-weight:600;color:var(--muted);font-size:1.2rem;line-height:1}
+.fold[open]>summary::after{content:"−"}
+.fold[open]>summary{margin-bottom:12px}
+/* Supplements */
+.rec .grade{align-self:flex-start;border-radius:99px;padding:2px 10px}
+.sn b{white-space:normal;line-height:1.25}
+table.sets td,table.sets tr{border:0}
+:is([data-coachtoggle],[data-coachai],[data-remind],[data-mysupp]){appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s;vertical-align:middle;border:0;min-height:0;padding:0}
+:is([data-coachtoggle],[data-coachai],[data-remind],[data-mysupp])::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+:is([data-coachtoggle],[data-coachai],[data-remind],[data-mysupp]):checked{background:var(--accent)}
+:is([data-coachtoggle],[data-coachai],[data-remind],[data-mysupp]):checked::after{transform:translateX(18px)}
+input[type=checkbox]:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.checkline{display:flex;align-items:center;gap:10px;min-height:38px}
+.checkline input:not([data-coachtoggle],[data-coachai],[data-remind],[data-mysupp]){width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+/* Profil */
+.form{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.form>label.f input,.form>label.f select{width:100%;min-width:0;min-height:44px}
+.form>fieldset{grid-column:1/-1}
 </style>
 
 <div class="wrap">
@@ -512,7 +664,7 @@ a.chip{text-decoration:none;color:var(--ink)}
   </header>
 
   <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="kalender" aria-selected="true">Kalender</button>
+    <button role="tab" data-tab="kalender" aria-selected="true">Heute</button>
     <button role="tab" data-tab="training">Training</button>
     <button role="tab" data-tab="fortschritt">Fortschritt</button>
     <button role="tab" data-tab="ernaehrung">Ernährung</button>
@@ -532,53 +684,53 @@ a.chip{text-decoration:none;color:var(--ink)}
 <script>
 /* ---------- Daten: Übungen ---------- */
 const EX = {
-  squat:{n:"Kniebeuge (Langhantel)",m:"Quadrizeps, Gesäß, Rumpf",e:"gym",alt:{kh:"goblet",kg:"splitsquat"},
-    s:["Stange auf dem oberen Trapez, Füße schulterbreit, Zehen leicht nach außen.","Einatmen, Rumpf anspannen, Hüfte und Knie gleichzeitig beugen.","So tief gehen, wie du den Rücken neutral halten kannst (Hüftfalte mindestens auf Kniehöhe).","Über die ganze Fußsohle nach oben drücken."],
+  squat:{n:"Kniebeuge (Langhantel)",m:"Quadrizeps, Gesäss, Rumpf",e:"gym",alt:{kh:"goblet",kg:"splitsquat"},
+    s:["Stange auf dem oberen Trapez, Füsse schulterbreit, Zehen leicht nach aussen.","Einatmen, Rumpf anspannen, Hüfte und Knie gleichzeitig beugen.","So tief gehen, wie du den Rücken neutral halten kannst (Hüftfalte mindestens auf Kniehöhe).","Über die ganze Fusssohle nach oben drücken."],
     f:["Knie fallen nach innen","Fersen heben ab","Rücken rundet unten aus"]},
-  goblet:{n:"Goblet Squat",m:"Quadrizeps, Gesäß",e:"kh",
+  goblet:{n:"Goblet Squat",m:"Quadrizeps, Gesäss",e:"kh",
     s:["Kurzhantel senkrecht vor der Brust halten.","Ellbogen zwischen die Knie absenken, Oberkörper aufrecht.","Aus der Tiefe kontrolliert hochdrücken."],f:["Hantel weit vom Körper","Oberkörper kippt nach vorn"]},
-  splitsquat:{n:"Bulgarian Split Squat",m:"Quadrizeps, Gesäß",e:"kg",
-    s:["Hinteren Fuß auf eine Bank legen, vorderer Fuß gut einen Schritt vor.","Senkrecht absenken, bis das hintere Knie fast den Boden berührt.","Über die vordere Ferse hochdrücken. Optional Kurzhanteln halten."],f:["Schritt zu kurz, Ferse hebt ab","Becken dreht sich"]},
+  splitsquat:{n:"Bulgarian Split Squat",m:"Quadrizeps, Gesäss",e:"kg",
+    s:["Hinteren Fuss auf eine Bank legen, vorderer Fuss gut einen Schritt vor.","Senkrecht absenken, bis das hintere Knie fast den Boden berührt.","Über die vordere Ferse hochdrücken. Optional Kurzhanteln halten."],f:["Schritt zu kurz, Ferse hebt ab","Becken dreht sich"]},
   bench:{n:"Bankdrücken (Langhantel)",m:"Brust, Trizeps, vordere Schulter",e:"gym",alt:{kh:"dbbench",kg:"pushup"},
-    s:["Schulterblätter zusammen und nach unten, Füße fest am Boden.","Stange kontrolliert zur unteren Brust senken, Unterarme senkrecht.","Kurz berühren, dann leicht Richtung Rack drücken."],f:["Ellbogen 90° abgespreizt","Gesäß hebt ab","Stange prallt von der Brust"]},
+    s:["Schulterblätter zusammen und nach unten, Füsse fest am Boden.","Stange kontrolliert zur unteren Brust senken, Unterarme senkrecht.","Kurz berühren, dann leicht Richtung Rack drücken."],f:["Ellbogen 90° abgespreizt","Gesäss hebt ab","Stange prallt von der Brust"]},
   dbbench:{n:"Kurzhantel-Bankdrücken",m:"Brust, Trizeps",e:"kh",
     s:["Mit Hanteln auf den Oberschenkeln hinlegen und hochbringen.","Hanteln bis auf Brusthöhe absenken, Ellbogen etwa 45° zum Körper.","Nach oben drücken, ohne die Hanteln oben zusammenzuschlagen."],f:["Zu kleine Bewegungsamplitude","Handgelenke abgeknickt"]},
   pushup:{n:"Liegestütz",m:"Brust, Trizeps, Rumpf",e:"kg",
-    s:["Hände etwas breiter als schulterbreit, Körper in einer Linie.","Brust bis knapp über den Boden senken.","Hochdrücken. Leichter mit Händen erhöht, schwerer mit Füßen erhöht."],f:["Hüfte hängt durch","Kopf nach vorn geschoben"]},
+    s:["Hände etwas breiter als schulterbreit, Körper in einer Linie.","Brust bis knapp über den Boden senken.","Hochdrücken. Leichter mit Händen erhöht, schwerer mit Füssen erhöht."],f:["Hüfte hängt durch","Kopf nach vorn geschoben"]},
   row:{n:"Langhantelrudern",m:"Oberer Rücken, Latissimus, Bizeps",e:"gym",alt:{kh:"dbrow",kg:"invrow"},
     s:["Hüfte beugen, Oberkörper etwa 45°, Rücken neutral.","Stange zum Bauchnabel ziehen, Schulterblätter zusammen.","Kontrolliert ablassen."],f:["Schwung aus dem Rücken","Rundrücken"]},
   dbrow:{n:"Einarmiges Kurzhantelrudern",m:"Latissimus, oberer Rücken",e:"kh",
     s:["Knie und Hand auf der Bank abstützen.","Hantel Richtung Hüfte ziehen, Ellbogen nah am Körper.","Unten Schulter lang werden lassen."],f:["Oberkörper dreht auf","Zug nur aus dem Arm"]},
   invrow:{n:"Umgekehrtes Rudern",m:"Oberer Rücken, Bizeps",e:"kg",
     s:["Unter einer Stange, Ringen oder einem stabilen Tisch hängen.","Körper gestreckt, Brust zur Stange ziehen.","Je flacher der Körper, desto schwerer."],f:["Hüfte knickt ein","Kinn statt Brust zur Stange"]},
-  rdl:{n:"Rumänisches Kreuzheben",m:"Beinbeuger, Gesäß, unterer Rücken",e:"gym",alt:{kh:"dbrdl",kg:"slrdl"},
+  rdl:{n:"Rumänisches Kreuzheben",m:"Beinbeuger, Gesäss, unterer Rücken",e:"gym",alt:{kh:"dbrdl",kg:"slrdl"},
     s:["Stange vor den Oberschenkeln, Knie leicht gebeugt.","Hüfte nach hinten schieben, Stange nah an den Beinen gleiten lassen.","Bis zur Dehnung der Beinbeuger senken, dann Hüfte nach vorn bringen."],f:["Rücken rundet","Knie beugen zu stark (wird zur Kniebeuge)"]},
-  dbrdl:{n:"Rumänisches Kreuzheben mit Kurzhanteln",m:"Beinbeuger, Gesäß",e:"kh",
+  dbrdl:{n:"Rumänisches Kreuzheben mit Kurzhanteln",m:"Beinbeuger, Gesäss",e:"kh",
     s:["Hanteln vor den Oberschenkeln.","Hüfte nach hinten, Rücken neutral, bis zur Dehnung senken.","Aufrichten durch Hüftstreckung."],f:["Hanteln weit vor dem Körper","Rundrücken"]},
-  slrdl:{n:"Einbeiniges Kreuzheben",m:"Beinbeuger, Gesäß, Gleichgewicht",e:"kg",
+  slrdl:{n:"Einbeiniges Kreuzheben",m:"Beinbeuger, Gesäss, Gleichgewicht",e:"kg",
     s:["Auf einem Bein stehen, Knie leicht gebeugt.","Oberkörper nach vorn, freies Bein nach hinten strecken.","Becken bleibt waagerecht, dann zurück in den Stand."],f:["Becken dreht auf","Standknie durchgestreckt"]},
   deadlift:{n:"Kreuzheben",m:"Gesamte hintere Kette",e:"gym",alt:{kh:"dbrdl",kg:"slrdl"},
-    s:["Mittelfuß unter der Stange, schulterbreit greifen.","Brust hoch, Latissimus anspannen, Stange an die Schienbeine.","Boden wegdrücken, Stange nah am Körper, oben Hüfte strecken ohne Hohlkreuz."],f:["Stange entfernt sich vom Körper","Hüfte schießt zuerst hoch","Rundrücken"]},
+    s:["Mittelfuss unter der Stange, schulterbreit greifen.","Brust hoch, Latissimus anspannen, Stange an die Schienbeine.","Boden wegdrücken, Stange nah am Körper, oben Hüfte strecken ohne Hohlkreuz."],f:["Stange entfernt sich vom Körper","Hüfte schiesst zuerst hoch","Rundrücken"]},
   ohp:{n:"Schulterdrücken stehend",m:"Schultern, Trizeps",e:"gym",alt:{kh:"dbohp",kg:"pikepush"},
-    s:["Stange auf Schlüsselbeinhöhe, Gesäß und Bauch fest.","Kopf leicht zurück, Stange senkrecht nach oben drücken.","Oben Kopf unter die Stange bringen."],f:["Starkes Hohlkreuz","Stange bewegt sich im Bogen"]},
+    s:["Stange auf Schlüsselbeinhöhe, Gesäss und Bauch fest.","Kopf leicht zurück, Stange senkrecht nach oben drücken.","Oben Kopf unter die Stange bringen."],f:["Starkes Hohlkreuz","Stange bewegt sich im Bogen"]},
   dbohp:{n:"Kurzhantel-Schulterdrücken",m:"Schultern, Trizeps",e:"kh",
     s:["Sitzend oder stehend, Hanteln auf Schulterhöhe.","Nach oben drücken, bis die Arme fast gestreckt sind.","Kontrolliert ablassen."],f:["Hohlkreuz","Halbe Wiederholungen"]},
   pikepush:{n:"Pike Push-up",m:"Schultern, Trizeps",e:"kg",
-    s:["Umgekehrtes V: Hüfte hoch, Hände schulterbreit.","Kopf zwischen den Händen Richtung Boden senken.","Hochdrücken. Schwerer mit erhöhten Füßen."],f:["Hüfte sinkt ab","Ellbogen weit nach außen"]},
+    s:["Umgekehrtes V: Hüfte hoch, Hände schulterbreit.","Kopf zwischen den Händen Richtung Boden senken.","Hochdrücken. Schwerer mit erhöhten Füssen."],f:["Hüfte sinkt ab","Ellbogen weit nach aussen"]},
   latpull:{n:"Latziehen",m:"Latissimus, Bizeps",e:"gym",alt:{kh:"pullup",kg:"pullup"},
     s:["Etwas breiter als schulterbreit greifen, Oberschenkel fixieren.","Brust heben, Stange zur oberen Brust ziehen.","Oben Arme vollständig strecken."],f:["Starkes Zurücklehnen","Ziehen in den Nacken"]},
   pullup:{n:"Klimmzug",m:"Latissimus, Bizeps",e:"kg",
     s:["Stange schulterbreit greifen, aus dem gestreckten Hang starten.","Schulterblätter nach unten, Brust zur Stange ziehen.","Kontrolliert ablassen. Leichter mit Widerstandsband oder nur negativ."],f:["Schwung aus den Beinen","Halber Bewegungsumfang"]},
   legcurl:{n:"Beinbeuger liegend (Leg Curl)",en:"lying leg curl machine",m:"Beinbeuger",e:"gym",alt:{kh:"nordic",kg:"nordic"},
-    s:["Polster knapp über der Ferse einstellen.","Fersen Richtung Gesäß ziehen.","Langsam zurück in die Streckung."],f:["Hüfte hebt vom Polster ab","Gewicht fällt zurück"]},
+    s:["Polster knapp über der Ferse einstellen.","Fersen Richtung Gesäss ziehen.","Langsam zurück in die Streckung."],f:["Hüfte hebt vom Polster ab","Gewicht fällt zurück"]},
   nordic:{n:"Nordic Hamstring Curl",m:"Beinbeuger",e:"kg",
     s:["Kniend, Fersen fixiert (Partner, Sofa, Hantelstange).","Körper gerade halten und so langsam wie möglich nach vorn sinken.","Mit den Händen abfangen und wieder hochdrücken."],f:["Hüfte knickt ein","Zu schnelles Fallen"]},
-  hipthrust:{n:"Hip Thrust",m:"Gesäß",e:"kh",
-    s:["Oberer Rücken an einer Bank, Gewicht auf der Hüfte.","Füße so stellen, dass oben die Schienbeine senkrecht sind.","Hüfte strecken, oben Gesäß 1 s anspannen. Ohne Gewicht als Glute Bridge."],f:["Hohlkreuz statt Hüftstreckung","Füße zu weit vorn"]},
-  lunge:{n:"Ausfallschritte",m:"Quadrizeps, Gesäß",e:"kg",
-    s:["Großen Schritt nach vorn oder hinten.","Hinteres Knie Richtung Boden senken.","Zurück in den Stand, Seite wechseln. Optional mit Kurzhanteln."],f:["Vorderes Knie knickt nach innen","Oberkörper fällt vor"]},
+  hipthrust:{n:"Hip Thrust",m:"Gesäss",e:"kh",
+    s:["Oberer Rücken an einer Bank, Gewicht auf der Hüfte.","Füsse so stellen, dass oben die Schienbeine senkrecht sind.","Hüfte strecken, oben Gesäss 1 s anspannen. Ohne Gewicht als Glute Bridge."],f:["Hohlkreuz statt Hüftstreckung","Füsse zu weit vorn"]},
+  lunge:{n:"Ausfallschritte",m:"Quadrizeps, Gesäss",e:"kg",
+    s:["Grossen Schritt nach vorn oder hinten.","Hinteres Knie Richtung Boden senken.","Zurück in den Stand, Seite wechseln. Optional mit Kurzhanteln."],f:["Vorderes Knie knickt nach innen","Oberkörper fällt vor"]},
   calf:{n:"Wadenheben",m:"Waden",e:"kg",
-    s:["Vorfuß auf einer Stufe, Fersen frei.","Fersen weit absenken, unten 1 s halten.","So hoch wie möglich drücken."],f:["Federn ohne Pause","Kleine Amplitude"]},
+    s:["Vorfuss auf einer Stufe, Fersen frei.","Fersen weit absenken, unten 1 s halten.","So hoch wie möglich drücken."],f:["Federn ohne Pause","Kleine Amplitude"]},
   lateral:{n:"Seitheben",m:"Seitliche Schulter",e:"kh",
     s:["Leichte Hanteln, Arme leicht gebeugt.","Seitlich bis Schulterhöhe heben.","Langsam absenken."],f:["Schwung","Schultern ziehen zu den Ohren"]},
   curl:{n:"Kurzhantel-Curl",m:"Bizeps",e:"kh",
@@ -588,15 +740,15 @@ const EX = {
   dips:{n:"Dips (Barren oder Bank)",m:"Trizeps, Brust",e:"kg",
     s:["Am Barren oder mit Händen hinter dir auf einer Bank stützen.","Absenken, bis die Oberarme etwa waagerecht sind.","Hochdrücken bis zur Streckung."],f:["Schultern rollen nach vorn","Zu tief bei Schulterschmerzen"]},
   plank:{n:"Unterarmstütz (Plank)",m:"Rumpf",e:"kg",r:"30–60 s",
-    s:["Ellbogen unter den Schultern, Körper in einer Linie.","Gesäß und Bauch anspannen, Becken leicht einrollen.","Ruhig weiteratmen."],f:["Hüfte hängt durch","Gesäß zu hoch"]},
+    s:["Ellbogen unter den Schultern, Körper in einer Linie.","Gesäss und Bauch anspannen, Becken leicht einrollen.","Ruhig weiteratmen."],f:["Hüfte hängt durch","Gesäss zu hoch"]},
   deadbug:{n:"Dead Bug",m:"Tiefe Bauchmuskulatur",e:"kg",r:"8–12 je Seite",
     s:["Rückenlage, Arme zur Decke, Knie 90° über der Hüfte.","Gegengleich Arm und Bein strecken, Lendenwirbelsäule bleibt am Boden.","Zurück und Seite wechseln."],f:["Hohlkreuz","Zu schnell"]},
   z2:{n:"Zone-2-Ausdauer",m:"Herz-Kreislauf, Fettstoffwechsel",e:"kg",cardio:true,
-    s:["Laufen, Rad, Rudern oder zügiges Gehen.","Herzfrequenz in Zone 2 (siehe Wearables), du kannst noch in ganzen Sätzen reden.","Gleichmäßig bleiben, kein Endspurt."],f:["Zu schnell, landet in Zone 3","Jede Einheit wird zur harten Einheit"]},
+    s:["Laufen, Rad, Rudern oder zügiges Gehen.","Herzfrequenz in Zone 2 (siehe Wearables), du kannst noch in ganzen Sätzen reden.","Gleichmässig bleiben, kein Endspurt."],f:["Zu schnell, landet in Zone 3","Jede Einheit wird zur harten Einheit"]},
   intervals:{n:"4×4-Intervalle",m:"VO₂max",e:"kg",cardio:true,
     s:["10 min locker einlaufen.","4 × 4 min bei 90–95 % der maximalen Herzfrequenz.","Dazwischen je 3 min locker weiterbewegen, danach 5 min auslaufen."],f:["Erstes Intervall zu schnell","Pausen im Stehen statt aktiv"]}
 };
-const NEW_EX={"inclinedb": {"n": "Schrägbankdrücken mit Kurzhanteln", "en": "incline dumbbell press", "m": "Obere Brust, vordere Schulter, Trizeps", "e": "kh", "s": ["Bank auf 30–45° stellen, Hanteln auf den Oberschenkeln mit hochnehmen.", "Schulterblätter zurück und nach unten, Hanteln seitlich der oberen Brust ablassen.", "Nach oben drücken, ohne die Hanteln oben zusammenzuschlagen."], "f": ["Bank zu steil, dann arbeitet vor allem die Schulter", "Zu kurze Bewegung"], "tip": "Hanteln tief ablassen, die Dehnung unten bringt viel für den Muskelaufbau."}, "inclinebb": {"n": "Schrägbankdrücken mit Langhantel", "en": "incline barbell bench press", "m": "Obere Brust, vordere Schulter, Trizeps", "e": "gym", "s": ["Bank auf 30–45°, Schulterblätter zusammen, Füße fest am Boden.", "Stange kontrolliert zur oberen Brust knapp unter dem Schlüsselbein senken.", "Gerade nach oben drücken."], "f": ["Gesäß hebt ab", "Stange prallt von der Brust"], "tip": "Die Stange Richtung Schlüsselbein führen, nicht zur Brustmitte.", "alt": {"kh": "inclinedb", "kg": "pushup"}}, "dbfly": {"n": "Kurzhantel-Fliegende", "en": "dumbbell fly", "m": "Brust", "e": "kh", "s": ["Rückenlage auf der Bank, Hanteln über der Brust, Ellbogen leicht gebeugt.", "Arme in einem weiten Bogen seitlich absenken, bis die Brust gedehnt ist.", "Im gleichen Bogen zurück nach oben führen."], "f": ["Arme ganz gestreckt (belastet den Ellbogen)", "Wird zur Drückbewegung"], "tip": "Ellbogen etwa 15° gebeugt fixieren und leichtes Gewicht wählen."}, "cablefly": {"n": "Kabelzug-Fliegende (Cable Crossover)", "en": "cable fly crossover", "m": "Brust", "e": "gym", "s": ["Kabelzüge etwa auf Schulterhöhe, einen Schritt nach vorn treten.", "Mit leicht gebeugten Armen die Griffe im Bogen vor der Brust zusammenführen.", "Langsam zurück, bis die Brust gedehnt ist."], "f": ["Ellbogenwinkel ändert sich (Drückbewegung)", "Oberkörper schwingt mit"], "tip": "Die Dehnung hinten betonen und den Ellbogenwinkel fixieren.", "alt": {"kh": "dbfly", "kg": "pushup"}}, "chestpress": {"n": "Brustpresse (Maschine)", "en": "machine chest press", "m": "Brust, Trizeps, vordere Schulter", "e": "gym", "s": ["Sitz so einstellen, dass die Griffe auf Höhe der mittleren Brust sind.", "Schulterblätter an die Lehne, Griffe nach vorn drücken.", "Kontrolliert zurück, bis die Brust gedehnt ist."], "f": ["Schultern rollen nach vorn", "Gewicht knallt zurück"], "tip": "Gut für sichere Sätze bis nah ans Muskelversagen.", "alt": {"kh": "dbbench", "kg": "pushup"}}, "pecdeck": {"n": "Butterfly-Maschine (Pec Deck)", "en": "pec deck machine fly", "m": "Brust", "e": "gym", "s": ["Sitz so einstellen, dass die Arme auf Schulterhöhe sind.", "Griffe oder Polster vor der Brust zusammenführen.", "Langsam öffnen, bis die Brust gedehnt ist."], "f": ["Schultern heben sich", "Zu kleine Bewegung"], "alt": {"kh": "dbfly", "kg": "pushup"}}, "chinup": {"n": "Chin-up (Klimmzug im Untergriff)", "en": "chin-up", "m": "Latissimus, Bizeps", "e": "kg", "s": ["Stange schulterbreit im Untergriff (Handflächen zu dir) greifen.", "Aus dem gestreckten Hang die Brust zur Stange ziehen.", "Kontrolliert ganz ablassen."], "f": ["Halbe Wiederholungen", "Schwung aus den Beinen"], "tip": "Etwas leichter als der Klimmzug im Obergriff und gut für den Bizeps."}, "cablerow": {"n": "Rudern am Kabelzug (sitzend)", "en": "seated cable row", "m": "Mittlerer Rücken, Latissimus, Bizeps", "e": "gym", "s": ["Füße abstützen, Knie leicht gebeugt, Oberkörper aufrecht.", "Griff zum Bauch ziehen, Schulterblätter zusammenziehen.", "Vorne die Schulterblätter bewusst auseinandergehen lassen."], "f": ["Oberkörper schaukelt vor und zurück", "Schultern ziehen hoch"], "tip": "Vorn die Schulterblätter aufgehen lassen, hinten zusammenziehen.", "alt": {"kh": "dbrow", "kg": "invrow"}}, "tbarrow": {"n": "T-Bar-Rudern", "en": "t-bar row", "m": "Mittlerer Rücken, Latissimus", "e": "gym", "s": ["Über die Stange stellen oder Brust ans Polster legen.", "Mit neutralem Rücken die Griffe zur unteren Brust ziehen.", "Kontrolliert ablassen, unten strecken."], "f": ["Rundrücken", "Schwung aus der Hüfte"], "alt": {"kh": "chestrow", "kg": "invrow"}}, "chestrow": {"n": "Brustgestütztes Kurzhantelrudern", "en": "chest supported dumbbell row", "m": "Oberer Rücken, Latissimus", "e": "kh", "s": ["Bank auf etwa 30°, Brust auf das Polster legen.", "Hanteln Richtung Hüfte ziehen, Ellbogen nah am Körper.", "Unten die Schulterblätter auseinandergehen lassen."], "f": ["Brust hebt vom Polster ab", "Zug nur aus den Armen"], "tip": "Die Brust am Polster nimmt den Schwung raus, so arbeitet nur der Rücken."}, "straightpull": {"n": "Überzüge am Kabel (Straight-Arm Pulldown)", "en": "straight arm cable pulldown pullover", "m": "Latissimus", "e": "gym", "s": ["Vor dem hohen Kabelzug stehen, leicht vorgebeugt, Arme fast gestreckt.", "Stange oder Seil im Bogen bis zu den Oberschenkeln ziehen.", "Langsam zurück, bis der Latissimus gedehnt ist."], "f": ["Arme beugen sich (wird zum Trizepsdrücken)", "Oberkörper wippt"], "alt": {"kh": "dbpullover", "kg": "pullup"}}, "dbpullover": {"n": "Kurzhantel-Pullover", "en": "dumbbell pullover", "m": "Latissimus, Brust", "e": "kh", "s": ["Quer oder längs auf der Bank, Hantel mit beiden Händen über der Brust.", "Mit leicht gebeugten Armen hinter den Kopf absenken.", "Im Bogen zurück über die Brust."], "f": ["Zu tief bei Schulterproblemen", "Hohlkreuz"]}, "shrug": {"n": "Shrugs (Schulterheben)", "en": "shrugs", "m": "Oberer Trapezmuskel", "e": "kh", "s": ["Hanteln oder Langhantel seitlich bzw. vor dem Körper halten.", "Schultern gerade nach oben zu den Ohren ziehen.", "Oben kurz halten, langsam absenken."], "f": ["Schultern kreisen", "Zu kleiner Bewegungsumfang"]}, "backext": {"n": "Rückenstrecker (45° Hyperextension)", "en": "back extension hyperextension", "m": "Unterer Rücken, Gesäß, Beinbeuger", "e": "gym", "s": ["Polster knapp unter der Hüfte, Füße fixiert.", "Oberkörper aus der Hüfte absenken.", "Hüfte strecken und Gesäß anspannen, bis der Körper eine Linie bildet."], "f": ["Überstrecken ins Hohlkreuz", "Schwung"], "tip": "Mit rundem oberen Rücken und Fokus aufs Gesäß wird es eine sehr gute Gesäßübung.", "alt": {"kh": "dbrdl", "kg": "slrdl"}}, "machinepress": {"n": "Schulterpresse (Maschine)", "en": "machine shoulder press", "m": "Schultern, Trizeps", "e": "gym", "s": ["Sitz so einstellen, dass die Griffe auf Schulterhöhe sind.", "Rücken an die Lehne, Griffe nach oben drücken.", "Kontrolliert bis Schulterhöhe zurück."], "f": ["Hohlkreuz", "Halbe Wiederholungen"], "alt": {"kh": "dbohp", "kg": "pikepush"}}, "reversefly": {"n": "Reverse Flys (hintere Schulter)", "en": "rear delt fly reverse pec deck", "m": "Hintere Schulter, oberer Rücken", "e": "kh", "s": ["Vorgebeugt oder mit der Brust auf einer Schrägbank, leichte Hanteln.", "Arme seitlich nach außen heben, Ellbogen leicht gebeugt.", "Langsam absenken."], "f": ["Zu schweres Gewicht", "Schulterblätter statt Schultern arbeiten"], "tip": "Leicht bleiben und die hintere Schulter arbeiten lassen."}, "facepull": {"n": "Face Pull", "en": "face pull", "m": "Hintere Schulter, Rotatorenmanschette, oberer Rücken", "e": "gym", "s": ["Seil am Kabelzug auf Stirnhöhe, Ellbogen hoch.", "Seil Richtung Gesicht ziehen und die Hände dabei nach außen drehen.", "Kontrolliert zurück."], "f": ["Zu schwer, wird zum Rudern", "Ellbogen fallen ab"], "tip": "Viele Wiederholungen (15–20) mit leichtem Gewicht.", "alt": {"kh": "reversefly", "kg": "bandpull"}}, "cablelateral": {"n": "Seitheben am Kabel", "en": "cable lateral raise", "m": "Seitliche Schulter", "e": "gym", "s": ["Seitlich neben den tiefen Kabelzug stellen, Griff mit der entfernten Hand.", "Arm seitlich bis Schulterhöhe heben.", "Langsam ab, unten nicht ablegen."], "f": ["Schwung", "Schulter zieht zum Ohr"], "tip": "Das Kabel hält die Spannung auch unten, deshalb oft besser als Kurzhanteln.", "alt": {"kh": "lateral", "kg": "pikepush"}}, "uprow": {"n": "Aufrechtes Rudern", "en": "upright row", "m": "Seitliche Schulter, Trapez", "e": "kh", "s": ["Stange oder Hanteln vor den Oberschenkeln, etwas weiter als schulterbreit greifen.", "Ellbogen voran bis etwa Brusthöhe hochziehen.", "Langsam absenken."], "f": ["Zu enger Griff", "Zu hoch gezogen bei Schulterschmerzen"], "tip": "Weiter Griff und nur bis Brusthöhe schont die Schulter."}, "bandpull": {"n": "Band Pull-Aparts", "en": "band pull apart", "m": "Hintere Schulter, oberer Rücken", "e": "kh", "s": ["Widerstandsband schulterbreit vor der Brust halten, Arme gestreckt.", "Band auseinanderziehen, bis es die Brust berührt.", "Kontrolliert zurück."], "f": ["Hohlkreuz", "Schultern ziehen hoch"], "tip": "Gut als Aufwärmübung vor Bank- und Schulterdrücken."}, "frontraise": {"n": "Frontheben", "en": "front raise", "m": "Vordere Schulter", "e": "kh", "s": ["Hanteln vor den Oberschenkeln halten.", "Arme gestreckt nach vorn bis Schulterhöhe heben.", "Langsam absenken."], "f": ["Schwung aus dem Rücken", "Zu hoch"], "tip": "Meist überflüssig, wenn du schon drückst, die vordere Schulter arbeitet dabei viel mit."}, "hammer": {"n": "Hammer-Curls", "en": "hammer curl", "m": "Bizeps, Oberarmspeichenmuskel, Unterarme", "e": "kh", "s": ["Hanteln mit neutralem Griff (Daumen nach oben) seitlich halten.", "Hanteln hochbeugen, Ellbogen am Körper.", "Langsam absenken."], "f": ["Schwung", "Ellbogen wandern nach vorn"]}, "bbcurl": {"n": "Langhantel- oder SZ-Curl", "en": "barbell ez bar curl", "m": "Bizeps", "e": "gym", "s": ["Stange schulterbreit im Untergriff, Ellbogen am Körper.", "Stange zu den Schultern beugen.", "Langsam vollständig ablassen."], "f": ["Schwung aus dem Rücken", "Ellbogen nach vorn"], "tip": "Die SZ-Stange ist angenehmer für die Handgelenke.", "alt": {"kh": "curl", "kg": "chinup"}}, "inclinecurl": {"n": "Schrägbank-Curls", "en": "incline dumbbell curl", "m": "Bizeps (langer Kopf)", "e": "kh", "s": ["Bank auf etwa 45°, Arme hängen gerade nach unten.", "Hanteln hochbeugen, Oberarme bleiben senkrecht.", "Ganz langsam ablassen bis zur Dehnung."], "f": ["Schultern rollen nach vorn", "Zu schwer"], "tip": "Die gedehnte Position macht diese Übung besonders wirksam."}, "preacher": {"n": "Scottcurls (Preacher Curl)", "en": "preacher curl", "m": "Bizeps", "e": "gym", "s": ["Oberarme auf das Pult legen, Achseln an die Kante.", "Hantel oder Stange hochbeugen.", "Fast ganz strecken, ohne abzulegen."], "f": ["Unten ruckartig", "Gesäß hebt ab"], "alt": {"kh": "curl", "kg": "chinup"}}, "cablecurl": {"n": "Kabel-Curls (Bayesian Curl)", "en": "cable curl bayesian", "m": "Bizeps", "e": "gym", "s": ["Mit dem Rücken zum tiefen Kabelzug, Arm hinter dem Körper.", "Griff nach vorn oben beugen.", "Langsam zurück bis zur Dehnung."], "f": ["Ellbogen wandert nach vorn", "Oberkörper dreht mit"], "alt": {"kh": "inclinecurl", "kg": "chinup"}}, "ohext": {"n": "Trizepsdrücken über Kopf", "en": "overhead triceps extension", "m": "Trizeps (langer Kopf)", "e": "kh", "s": ["Hantel oder Seil mit beiden Händen über den Kopf.", "Unterarme hinter den Kopf absenken, Oberarme bleiben oben.", "Arme wieder strecken."], "f": ["Ellbogen gehen weit auseinander", "Hohlkreuz"], "tip": "Die Dehnung über Kopf trainiert den langen Trizepskopf besonders gut."}, "skull": {"n": "Stirndrücken (Skull Crusher)", "en": "skull crusher lying triceps extension", "m": "Trizeps", "e": "gym", "s": ["Rückenlage, SZ-Stange mit gestreckten Armen über der Brust.", "Stange hinter den Kopf absenken, Oberarme bleiben ruhig.", "Arme strecken."], "f": ["Ellbogen gehen nach außen", "Zu schwer für die Ellbogen"], "tip": "Stange hinter den Kopf statt zur Stirn führen, das dehnt den Trizeps mehr.", "alt": {"kh": "ohext", "kg": "diamond"}}, "closebench": {"n": "Enges Bankdrücken", "en": "close grip bench press", "m": "Trizeps, Brust", "e": "gym", "s": ["Wie Bankdrücken, Griff etwa schulterbreit.", "Stange zur unteren Brust senken, Ellbogen nah am Körper.", "Nach oben drücken."], "f": ["Griff zu eng (Handgelenke)", "Ellbogen weit ausgestellt"], "alt": {"kh": "dips", "kg": "diamond"}}, "kickback": {"n": "Trizeps-Kickbacks", "en": "triceps kickback", "m": "Trizeps", "e": "kh", "s": ["Vorgebeugt, Oberarm parallel zum Boden am Körper.", "Unterarm nach hinten strecken.", "Langsam zurück."], "f": ["Oberarm sinkt ab", "Schwung"]}, "diamond": {"n": "Diamant-Liegestütz", "en": "diamond push-up", "m": "Trizeps, Brust", "e": "kg", "s": ["Hände unter der Brust, Daumen und Zeigefinger bilden ein Dreieck.", "Körper gerade, Brust zu den Händen senken.", "Hochdrücken."], "f": ["Hüfte hängt", "Ellbogen weit außen"]}, "wristcurl": {"n": "Handgelenk-Curls", "en": "wrist curl", "m": "Unterarme", "e": "kh", "s": ["Unterarme auf den Oberschenkeln oder der Bank, Handgelenke frei.", "Hantel nur aus dem Handgelenk hochrollen.", "Langsam ab bis in die Finger."], "f": ["Unterarm hebt ab", "Zu schwer"]}, "reversecurl": {"n": "Reverse Curls (Obergriff)", "en": "reverse curl", "m": "Unterarme, Oberarmspeichenmuskel", "e": "kh", "s": ["Stange oder Hanteln im Obergriff (Handrücken oben).", "Hochbeugen, Ellbogen am Körper.", "Langsam absenken."], "f": ["Handgelenk knickt ab", "Schwung"]}, "farmer": {"n": "Farmer's Walk", "en": "farmers walk carry", "m": "Griff, Unterarme, Rumpf, Trapez", "e": "kh", "s": ["Schwere Hanteln oder Kettlebells seitlich aufnehmen.", "Aufrecht mit kurzen, zügigen Schritten gehen.", "Nach 20–40 m kontrolliert abstellen."], "f": ["Rundrücken beim Aufnehmen", "Schultern hängen nach vorn"], "r": "20–40 m"}, "legpress": {"n": "Beinpresse", "en": "leg press", "m": "Quadrizeps, Gesäß", "e": "gym", "s": ["Füße schulterbreit mittig auf der Plattform, Rücken an der Lehne.", "Plattform absenken, bis die Knie etwa 90° oder tiefer gebeugt sind.", "Hochdrücken, ohne die Knie durchzustrecken."], "f": ["Gesäß hebt vom Polster ab", "Knie fallen nach innen"], "tip": "Nur so tief gehen, wie der untere Rücken am Polster bleibt.", "alt": {"kh": "goblet", "kg": "splitsquat"}}, "legext": {"n": "Beinstrecker", "en": "leg extension", "m": "Quadrizeps", "e": "gym", "s": ["Drehachse der Maschine auf Höhe des Knies, Rücken an der Lehne.", "Beine strecken, oben kurz halten.", "Langsam zurück."], "f": ["Schwung", "Gesäß hebt ab"], "tip": "Langsam ablassen bringt mehr als schweres Gewicht.", "alt": {"kh": "sissy", "kg": "sissy"}}, "hack": {"n": "Hackenschmidt-Kniebeuge", "en": "hack squat", "m": "Quadrizeps, Gesäß", "e": "gym", "s": ["Rücken an das Polster, Schultern unter die Polster.", "Tief in die Hocke gehen.", "Über die ganze Sohle hochdrücken."], "f": ["Halbe Tiefe", "Fersen heben ab"], "tip": "Füße weiter unten auf der Platte heißt mehr Quadrizeps.", "alt": {"kh": "goblet", "kg": "splitsquat"}}, "frontsquat": {"n": "Frontkniebeuge", "en": "front squat", "m": "Quadrizeps, Rumpf, oberer Rücken", "e": "gym", "s": ["Stange auf den vorderen Schultern, Ellbogen hoch.", "Aufrecht tief in die Hocke gehen.", "Ellbogen oben halten und hochdrücken."], "f": ["Ellbogen fallen ab", "Oberkörper kippt"], "tip": "Die Stange liegt auf den Schultern, nicht in den Händen.", "alt": {"kh": "goblet", "kg": "splitsquat"}}, "stepup": {"n": "Step-ups", "en": "step up", "m": "Quadrizeps, Gesäß", "e": "kg", "s": ["Vor eine kniehohe Box oder Bank stellen, optional Hanteln halten.", "Einen Fuß auf die Box, über dieses Bein hochsteigen.", "Kontrolliert wieder absteigen."], "f": ["Abdrücken mit dem hinteren Bein", "Knie fällt nach innen"]}, "smithsquat": {"n": "Kniebeuge an der Multipresse", "en": "smith machine squat", "m": "Quadrizeps, Gesäß", "e": "gym", "s": ["Stange auf dem oberen Rücken, Füße etwas vor dem Körper.", "Tief in die Hocke gehen.", "Hochdrücken."], "f": ["Füße zu weit hinten", "Halbe Tiefe"], "alt": {"kh": "goblet", "kg": "splitsquat"}}, "sissy": {"n": "Sissy Squat", "en": "sissy squat reverse nordic", "m": "Quadrizeps", "e": "kg", "s": ["Mit einer Hand festhalten, auf die Fußballen gehen.", "Knie nach vorn schieben und den Körper als Linie nach hinten lehnen.", "Mit den Oberschenkeln wieder hochdrücken."], "f": ["Hüfte knickt ein", "Zu tief am Anfang"]}, "seatedcurl": {"n": "Beinbeuger sitzend (Seated Leg Curl)", "en": "seated leg curl", "m": "Beinbeuger", "e": "gym", "s": ["Polster über den Knien fixieren, Polster unten knapp über der Ferse.", "Fersen unter den Sitz ziehen.", "Langsam zurück bis kurz vor den Anschlag."], "f": ["Schwung", "Unvollständige Streckung"], "tip": "Sitzend wird der Beinbeuger mehr gedehnt als liegend, das wirkt meist besser.", "alt": {"kh": "nordic", "kg": "nordic"}}, "sldl": {"n": "Kreuzheben mit gestreckten Beinen", "en": "stiff leg deadlift", "m": "Beinbeuger, Gesäß, unterer Rücken", "e": "gym", "s": ["Stange vor den Oberschenkeln, Knie fast gestreckt.", "Hüfte nach hinten, Stange nah an den Beinen absenken.", "Hüfte nach vorn strecken."], "f": ["Rundrücken", "Stange weit vom Körper"], "alt": {"kh": "dbrdl", "kg": "slrdl"}}, "goodmorning": {"n": "Good Morning", "en": "good morning", "m": "Beinbeuger, unterer Rücken, Gesäß", "e": "gym", "s": ["Stange auf dem oberen Rücken wie bei der Kniebeuge.", "Knie leicht gebeugt, Hüfte nach hinten schieben, Oberkörper neigen.", "Mit gestrecktem Rücken aufrichten."], "f": ["Rundrücken", "Zu schwer"], "alt": {"kh": "dbrdl", "kg": "slrdl"}}, "sumo": {"n": "Sumo-Kreuzheben", "en": "sumo deadlift", "m": "Gesäß, Oberschenkel, Rücken", "e": "gym", "s": ["Breiter Stand, Zehen nach außen, Hände innen zwischen den Beinen.", "Brust hoch, Knie nach außen drücken.", "Stange nah am Körper hochziehen, oben Hüfte strecken."], "f": ["Knie fallen nach innen", "Hüfte schießt zuerst hoch"], "alt": {"kh": "goblet", "kg": "glutebridge"}}, "hipabd": {"n": "Abduktoren-Maschine", "en": "hip abduction machine", "m": "Seitliches Gesäß", "e": "gym", "s": ["Polster außen an den Knien, aufrecht oder leicht vorgelehnt sitzen.", "Beine nach außen drücken.", "Langsam zurück."], "f": ["Schwung", "Zu kleiner Bewegungsumfang"], "tip": "Leicht nach vorn lehnen trifft das Gesäß besser.", "alt": {"kh": "glutebridge", "kg": "glutebridge"}}, "glutebridge": {"n": "Glute Bridge (Beckenheben)", "en": "glute bridge", "m": "Gesäß, Beinbeuger", "e": "kg", "s": ["Rückenlage, Füße hüftbreit aufgestellt.", "Becken hochdrücken, bis Oberkörper und Oberschenkel eine Linie bilden.", "Oben Gesäß anspannen, langsam ab. Schwerer einbeinig oder mit Gewicht."], "f": ["Hohlkreuz statt Hüftstreckung", "Füße zu weit weg"]}, "cablekick": {"n": "Kickbacks am Kabel", "en": "cable glute kickback", "m": "Gesäß", "e": "gym", "s": ["Manschette am Fuß, vor dem tiefen Kabelzug leicht vorgebeugt.", "Bein nach hinten strecken.", "Kontrolliert zurück."], "f": ["Hohlkreuz", "Oberkörper dreht"], "alt": {"kh": "glutebridge", "kg": "glutebridge"}}, "pullthrough": {"n": "Cable Pull-Through", "en": "cable pull through", "m": "Gesäß, Beinbeuger", "e": "gym", "s": ["Mit dem Rücken zum tiefen Kabelzug, Seil zwischen den Beinen.", "Hüfte nach hinten schieben.", "Hüfte nach vorn strecken und Gesäß anspannen."], "f": ["Wird zur Kniebeuge", "Ziehen mit den Armen"], "alt": {"kh": "kbswing", "kg": "glutebridge"}}, "seatedcalf": {"n": "Wadenheben sitzend", "en": "seated calf raise", "m": "Waden (Schollenmuskel)", "e": "gym", "s": ["Polster auf den Oberschenkeln, Vorfüße auf der Stufe.", "Fersen weit absenken.", "So hoch wie möglich drücken, oben kurz halten."], "f": ["Federn", "Kleiner Bewegungsumfang"], "alt": {"kh": "calf", "kg": "calf"}}, "legpresscalf": {"n": "Wadendrücken an der Beinpresse", "en": "leg press calf raise", "m": "Waden", "e": "gym", "s": ["Nur die Vorfüße unten auf der Plattform, Beine fast gestreckt.", "Plattform mit den Zehen wegdrücken.", "Fersen langsam weit zurück."], "f": ["Federn ohne Dehnung", "Knie gebeugt"], "alt": {"kh": "calf", "kg": "calf"}}, "hlr": {"n": "Hängendes Beinheben", "en": "hanging leg raise", "m": "Bauch, Hüftbeuger", "e": "kg", "s": ["An der Klimmzugstange hängen.", "Becken einrollen und Knie oder gestreckte Beine anheben.", "Langsam ablassen ohne Schwung."], "f": ["Schwingen", "Nur die Beine heben, Becken bleibt"], "tip": "Das Becken einrollen ist der eigentliche Bauchteil der Übung."}, "cablecrunch": {"n": "Kabel-Crunch (kniend)", "en": "cable crunch", "m": "Bauch", "e": "gym", "s": ["Vor dem hohen Kabelzug knien, Seil neben dem Kopf.", "Mit den Bauchmuskeln zur C-Form einrollen.", "Oben wieder ganz strecken."], "f": ["Ziehen mit den Armen", "Hüfte schaukelt"], "tip": "Gilt in Foren und bei Trainern als eine der besten Bauchübungen.", "alt": {"kh": "crunch", "kg": "crunch"}}, "crunch": {"n": "Crunches / Sit-ups", "en": "crunch sit up", "m": "Bauch", "e": "kg", "s": ["Rückenlage, Füße aufgestellt.", "Oberkörper einrollen, Lendenwirbel bleiben unten (Crunch) oder ganz hoch (Sit-up).", "Langsam ab."], "f": ["Ziehen am Nacken", "Schwung"]}, "abwheel": {"n": "Bauchroller (Ab Wheel)", "en": "ab wheel rollout", "m": "Bauch, Rumpf", "e": "kh", "s": ["Kniend, Rad unter den Schultern.", "Rad nach vorn rollen, Becken eingerollt, kein Hohlkreuz.", "Mit dem Bauch zurückziehen."], "f": ["Hohlkreuz", "Zu weit am Anfang"]}, "pallof": {"n": "Pallof Press", "en": "pallof press", "m": "Seitliche Bauchmuskeln, Rumpfstabilität", "e": "gym", "s": ["Seitlich zum Kabelzug oder Band, Griff vor der Brust.", "Arme gerade nach vorn drücken und dem Zug widerstehen.", "Zurück zur Brust."], "f": ["Oberkörper dreht mit", "Zu schwer"], "alt": {"kh": "sideplank", "kg": "sideplank"}}, "sidebend": {"n": "Seitbeugen mit Kurzhantel", "en": "dumbbell side bend", "m": "Seitliche Bauchmuskeln", "e": "kh", "s": ["Hantel in einer Hand, aufrecht stehen.", "Seitlich zur Hantel neigen.", "Über die Gegenseite aufrichten."], "f": ["Vorbeugen", "Schwung"]}, "sideplank": {"n": "Seitstütz", "en": "side plank", "m": "Seitliche Bauchmuskeln", "e": "kg", "s": ["Seitlich auf dem Unterarm, Ellbogen unter der Schulter.", "Hüfte hoch, Körper in einer Linie.", "Halten, dann Seite wechseln."], "f": ["Hüfte sinkt", "Oberkörper kippt nach vorn"], "r": "20–45 s je Seite"}, "pushpress": {"n": "Push Press", "en": "push press", "m": "Schultern, Trizeps, Beine", "e": "gym", "s": ["Stange auf den vorderen Schultern.", "Kurz in die Knie dippen und explosiv strecken.", "Den Schwung nutzen, um die Stange über Kopf zu drücken."], "f": ["Dip zu tief", "Stange vor dem Gesicht"], "alt": {"kh": "dbohp", "kg": "pikepush"}}, "kbswing": {"n": "Kettlebell Swing", "en": "kettlebell swing", "m": "Gesäß, Beinbeuger, Rumpf", "e": "kh", "s": ["Kettlebell vor dir, Hüfte nach hinten, Rücken gerade.", "Kettlebell zwischen die Beine schwingen.", "Hüfte explosiv strecken, Kettlebell schwingt bis Brusthöhe."], "f": ["Wird zur Kniebeuge", "Heben mit den Armen"], "tip": "Die Kraft kommt aus der Hüfte, die Arme führen nur."}, "powerclean": {"n": "Umsetzen (Power Clean)", "en": "power clean", "m": "Ganzkörper, Schnellkraft", "e": "gym", "s": ["Startposition wie Kreuzheben, Stange nah an den Schienbeinen.", "Explosiv strecken, Stange hochziehen.", "Unter die Stange gehen und sie auf den vorderen Schultern fangen."], "f": ["Ziehen mit den Armen", "Stange schwingt vom Körper weg"], "tip": "Technisch anspruchsvoll, am besten mit Trainer lernen.", "alt": {"kh": "kbswing", "kg": "glutebridge"}}, "kbsnatch": {"n": "Kettlebell Reißen (Snatch)", "en": "kettlebell snatch", "m": "Ganzkörper, Schultern", "e": "kh", "s": ["Swing-Bewegung einhändig beginnen.", "Kettlebell nah am Körper nach oben ziehen.", "Hand um die Kugel drehen und über Kopf fixieren."], "f": ["Kettlebell schlägt auf den Unterarm", "Hohlkreuz oben"]}, "treadmill": {"n": "Laufband", "en": "treadmill", "m": "Herz-Kreislauf", "e": "gym", "s": ["Mit Gehen beginnen, Tempo langsam steigern.", "Für Zone 2 ein Tempo wählen, bei dem du noch reden kannst.", "Leichte Steigung (1–2 %) entspricht dem Laufen draußen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "stepper": {"n": "Stepper / Treppensteiger", "en": "stair climber stepmill", "m": "Herz-Kreislauf, Beine", "e": "gym", "s": ["Aufrecht stehen, nur leicht am Geländer halten.", "Gleichmäßiges Tempo wählen.", "Ganze Fußsohle aufsetzen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "bike": {"n": "Fahrradergometer", "en": "stationary bike", "m": "Herz-Kreislauf, Beine", "e": "gym", "s": ["Sattel so hoch, dass das Knie unten leicht gebeugt ist.", "Trittfrequenz etwa 80–90 pro Minute.", "Widerstand nach Herzfrequenz-Zone wählen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "elliptical": {"n": "Crosstrainer", "en": "elliptical", "m": "Herz-Kreislauf, Ganzkörper", "e": "gym", "s": ["Aufrecht stehen, Arme mitarbeiten lassen.", "Gleichmäßiger Rhythmus.", "Gelenkschonend, gut bei Knieproblemen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "rower": {"n": "Rudergerät", "en": "rowing machine", "m": "Herz-Kreislauf, Rücken, Beine", "e": "gym", "s": ["Reihenfolge: Beine, dann Oberkörper, dann Arme.", "Zurück in umgekehrter Reihenfolge.", "Etwa 20–24 Schläge pro Minute für lockere Einheiten."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "inclinepush": {"n": "Schräg-Liegestütz (Hände erhöht)", "en": "incline push up", "m": "Brust, Trizeps", "e": "kg", "s": ["Hände auf Bank, Stuhl oder Tischkante, Körper in einer Linie.", "Brust zur Kante senken, Ellbogen etwa 45° zum Körper.", "Hochdrücken, oben die Schulterblätter auseinanderschieben."], "f": ["Hüfte hängt durch", "Unterlage zu schnell zu tief"], "tip": "Einstieg in den Liegestütz: die Unterlage Woche für Woche tiefer wählen."}, "declinepush": {"n": "Liegestütz mit erhöhten Füßen", "en": "decline push up", "m": "Obere Brust, Schultern, Trizeps", "e": "kg", "s": ["Füße auf Bank oder Stuhl, Hände schulterbreit am Boden.", "Körper gerade, Brust Richtung Boden senken.", "Hochdrücken bis die Arme gestreckt sind."], "f": ["Hüfte knickt ein", "Kopf hängt"]}, "ppush": {"n": "Pseudo-Planche-Liegestütz", "en": "pseudo planche push up", "m": "Brust, vordere Schulter, Trizeps", "e": "kg", "s": ["Hände auf Hüfthöhe neben dem Körper, Finger zeigen seitlich oder nach hinten.", "Schultern deutlich vor die Hände lehnen.", "Mit gleicher Vorlage absenken und hochdrücken."], "f": ["Vorlage geht während der Wiederholung verloren", "Schultern ziehen hoch"], "tip": "Schwerste Liegestütz-Stufe der BWF-Routine: je weiter die Vorlage, desto schwerer."}, "archhang": {"n": "Schulterblatt-Klimmzug (Scapular Pull)", "en": "scapular pull up arch hang", "m": "Unterer Trapez, Latissimus", "e": "kg", "s": ["Mit gestreckten Armen an der Stange hängen.", "Nur die Schulterblätter nach unten und hinten ziehen, Brust hebt sich.", "Kontrolliert zurück in den Hang."], "f": ["Arme beugen sich", "Schultern ziehen zu den Ohren"], "tip": "Erste Stufe der Klimmzug-Progression aus der BWF-Routine."}, "deadhang": {"n": "Hängen an der Stange (Dead Hang)", "en": "dead hang", "m": "Griffkraft, Schultern", "e": "kg", "s": ["Stange schulterbreit greifen und hängen.", "Passiv: locker hängen. Aktiv: Schultern weg von den Ohren.", "Ruhig atmen und Zeit steigern."], "f": ["Schultern verkrampft hochgezogen", "Schwingen"], "tip": "Wer noch nicht frei hängen kann, nimmt eine niedrige Stange und lässt die Füße am Boden.", "r": "20–60 s"}, "tuckfl": {"n": "Gehockter Frontlever", "en": "tuck front lever", "m": "Latissimus, Rumpf", "e": "kg", "s": ["Hang an Stange oder Ringen, Knie an die Brust ziehen.", "Mit gestreckten Armen den Rücken waagerecht bringen.", "Position halten, Schulterblätter nach unten drücken."], "f": ["Arme beugen sich", "Rücken rundet zu stark"], "tip": "Fortgeschrittener Ersatz für Rudern, sobald 3×8 breites Rudern sauber klappt.", "r": "3×10–20 s"}, "superman": {"n": "Superman / Umgekehrte Hyperextension", "en": "superman reverse hyperextension", "m": "Unterer Rücken, Gesäß", "e": "kg", "s": ["Bauchlage am Boden oder mit Hüfte auf einer Bankkante.", "Arme und Beine bzw. nur die Beine anheben.", "Oben kurz halten, kontrolliert absenken."], "f": ["Schwung", "Ins Hohlkreuz reißen statt aus dem Gesäß"], "tip": "Rückenstrecker-Platz in der BWF-Routine. Steigern mit Knöchelgewichten."}, "underrow": {"n": "Rudern im Untergriff (Körpergewicht)", "en": "underhand inverted row", "m": "Bizeps, oberer Rücken", "e": "kg", "s": ["Unter einer Stange, enger Untergriff.", "Körper gerade, Brust zur Stange ziehen.", "Kontrolliert ablassen."], "f": ["Hüfte sinkt ab", "Halbe Wiederholungen"], "tip": "Ohne Hanteln eine der besten Bizepsübungen."}, "hspu": {"n": "Handstand-Liegestütz an der Wand", "en": "wall handstand push up", "m": "Schultern, Trizeps", "e": "kg", "s": ["Im Handstand mit dem Bauch zur Wand.", "Kopf kontrolliert Richtung Boden senken, leicht vor die Hände.", "Hochdrücken bis die Arme gestreckt sind."], "f": ["Rücken zur Wand (Hohlkreuz)", "Ellbogen weit nach außen"], "tip": "Progression: Pike, Pike mit erhöhten Füßen, negative Handstand-Liegestütz, dann voll.", "alt": {"kh": "pikepush", "kg": "pikepush"}}, "bandface": {"n": "Face Pull mit Band", "en": "band face pull", "m": "Hintere Schulter, oberer Rücken", "e": "kg", "s": ["Band auf Gesichtshöhe befestigen.", "Zum Gesicht ziehen, Ellbogen hoch, Hände nach außen drehen.", "Langsam zurück."], "f": ["Ellbogen fallen ab", "Nach hinten lehnen"]}, "supporthold": {"n": "Stützhalten am Barren", "en": "dip support hold", "m": "Trizeps, Schultern", "e": "kg", "s": ["Am Barren oder an zwei Stühlen hochstützen.", "Arme gestreckt, Schultern aktiv nach unten drücken.", "Position halten."], "f": ["Schultern sacken zu den Ohren", "Ellbogen gebeugt"], "tip": "Erste Dip-Stufe der BWF-Routine, Ziel 3×60 s.", "r": "3×30–60 s"}, "benchdip": {"n": "Bank-Dips", "en": "bench dips", "m": "Trizeps", "e": "kg", "s": ["Hände hinter dir auf eine Bank, Beine nach vorn.", "Absenken bis höchstens 90° im Ellbogen.", "Hochdrücken."], "f": ["Zu tief", "Schultern rollen nach vorn"], "tip": "Schulterbelastend: Barren-Dips sind in den Foren der Standard."}, "bandpushdown": {"n": "Trizepsdrücken mit Band", "en": "band triceps pushdown", "m": "Trizeps", "e": "kg", "s": ["Band oben befestigen, Oberarme am Körper.", "Nach unten strecken.", "Langsam zurück bis 90°."], "f": ["Oberarme bewegen sich", "Oberkörper drückt mit"]}, "bandcurl": {"n": "Bizeps-Curl mit Band", "en": "band biceps curl", "m": "Bizeps", "e": "kg", "s": ["Mit beiden Füßen auf dem Band stehen.", "Ellbogen am Körper, Hände zur Schulter beugen.", "Langsam strecken."], "f": ["Ellbogen wandern nach vorn", "Schwung"]}, "bwsquat": {"n": "Kniebeuge ohne Gewicht", "en": "bodyweight squat", "m": "Quadrizeps, Gesäß", "e": "kg", "s": ["Füße schulterbreit, Zehen leicht nach außen.", "Hüfte unter Kniehöhe senken, Knie folgen den Zehen.", "Oben ganz aufrichten."], "f": ["Knie fallen nach innen", "Fersen heben ab"], "tip": "Fersen und großen Zeh am Boden halten."}, "pistol": {"n": "Pistol Squat (einbeinige Kniebeuge)", "en": "pistol squat", "m": "Quadrizeps, Gesäß, Gleichgewicht", "e": "kg", "s": ["Auf einem Bein, freies Bein nach vorn gestreckt.", "Hüfte nach hinten und unten bis ganz tief.", "Ohne Schwung hochdrücken."], "f": ["Knie wackelt seitlich", "Ferse hebt ab"], "tip": "Gleichgewichtsprobleme liegen meist an den Sprunggelenken. Ein Gegengewicht vorn hilft."}, "shrimp": {"n": "Shrimp Squat", "en": "shrimp squat", "m": "Quadrizeps, Gesäß", "e": "kg", "s": ["Auf einem Bein, das andere Knie nach hinten gebeugt.", "Absenken, bis Knie (und Zehen) des hinteren Beins den Boden berühren.", "Hochdrücken."], "f": ["Oberkörper kippt weit vor", "Abstoßen mit dem hinteren Fuß"]}, "cossack": {"n": "Kosakenkniebeuge", "en": "cossack squat", "m": "Quadrizeps, Adduktoren, Gesäß", "e": "kg", "s": ["Sehr breiter Stand.", "Gewicht auf eine Seite verlagern und tief beugen, anderes Bein gestreckt.", "Zur anderen Seite wechseln."], "f": ["Ferse hebt ab", "Rundrücken unten"], "tip": "Kraft und Hüftbeweglichkeit zugleich."}, "tibraise": {"n": "Schienbeinheben an der Wand", "en": "tibialis raise", "m": "Schienbein (Tibialis)", "e": "kg", "s": ["Mit dem Rücken an die Wand lehnen, Füße etwas vor.", "Zehen hochziehen, Fersen bleiben am Boden.", "Kontrolliert absenken."], "f": ["Schwung", "Fersen heben ab"], "tip": "Beliebt bei Läufern gegen Schienbeinkantensyndrom."}, "clamshell": {"n": "Clamshell (Muschel)", "en": "clamshell exercise", "m": "Seitliches Gesäß", "e": "kg", "s": ["Seitlage, Knie gebeugt, Hüften übereinander.", "Oberes Knie öffnen, Füße bleiben zusammen.", "Langsam schließen."], "f": ["Hüfte rollt nach hinten", "Schwung"], "tip": "Teil der Myrtl-Routine für Läufer, mit Mini-Band schwerer."}, "copenhagen": {"n": "Kopenhagener Seitstütz", "en": "copenhagen plank", "m": "Adduktoren, seitlicher Rumpf", "e": "kg", "s": ["Seitstütz, oberes Bein auf einer Bank (Knie = leichter, Fuß = schwerer).", "Hüfte heben, Körper in einer Linie.", "Halten, dann Seite wechseln."], "f": ["Hüfte sinkt ab", "Rumpf verdreht"], "tip": "Stärkt die Adduktoren, bei Läufern und Fußballern sehr beliebt.", "r": "3×15–30 s je Seite"}, "hollow": {"n": "Hollow Body Hold", "en": "hollow body hold", "m": "Bauch, Rumpf", "e": "kg", "s": ["Rückenlage, unteren Rücken in den Boden drücken.", "Schultern und gestreckte Beine anheben.", "Halten und weiteratmen."], "f": ["Hohlkreuz", "Luft anhalten"], "tip": "Beine nur so tief senken, wie der Rücken am Boden bleibt. Ab 60 s zu Hollow Rocks.", "r": "3×20–60 s"}, "lsit": {"n": "L-Sitz", "en": "l-sit", "m": "Bauch, Hüftbeuger, Trizeps", "e": "kg", "s": ["Am Boden, an Parallettes oder am Barren stützen.", "Schultern nach unten drücken, gestreckte Beine waagerecht halten.", "Halten. Leichter: ein Fuß am Boden oder gehockt."], "f": ["Schultern sacken hoch", "Knie gebeugt"], "r": "3×10–30 s"}, "birddog": {"n": "Bird Dog (Vierfüßlerstand diagonal)", "en": "bird dog", "m": "Rumpf, unterer Rücken", "e": "kg", "s": ["Vierfüßlerstand, Rücken neutral.", "Gegengleich Arm und Bein strecken.", "Kurz halten, zurück, Seite wechseln."], "f": ["Becken kippt", "Zu schnell"], "r": "8–12 je Seite"}, "tgu": {"n": "Türkisches Aufstehen (Turkish Get-up)", "en": "turkish get up", "m": "Ganzkörper, Schultern, Rumpf", "e": "kh", "s": ["Rückenlage, Kettlebell mit gestrecktem Arm über der Schulter.", "Über Ellbogen und Hand aufrichten, Hüfte heben, Bein durchfädeln.", "In den Kniestand und Stand, dann rückwärts zurück."], "f": ["Arm mit der Bell beugt sich", "Blick verliert die Bell"], "tip": "Zuerst ohne Gewicht oder mit Schuh auf der Faust lernen. Teil von Simple & Sinister.", "r": "1–3 je Seite"}, "kbpress": {"n": "Kettlebell Umsetzen und Drücken", "en": "kettlebell clean and press", "m": "Schultern, Trizeps, Hüfte", "e": "kh", "s": ["Kettlebell aus dem Swing in die Rack-Position umsetzen.", "Ellbogen an den Rippen, Bell an der Brust.", "Gerade über Kopf drücken und kontrolliert zurück."], "f": ["Bell schlägt aufs Handgelenk", "Ellbogen stellt aus"], "tip": "Die Hand um die Bell einfädeln, nicht drüberschlagen lassen."}, "deepsquat": {"n": "Tiefe Hocke halten", "en": "deep squat hold", "m": "Sprunggelenke, Hüfte", "e": "kg", "s": ["Füße etwas breiter als schulterbreit, ganz tief hocken.", "Brust hoch, Fersen am Boden.", "Anfangs an etwas festhalten, Zeit steigern."], "f": ["Fersen heben ab", "Rücken rundet stark"], "tip": "Täglich ein paar Minuten verbessert Kniebeuge und Pistol.", "r": "1–3 min", "mob": true}, "hip9090": {"n": "90/90-Hüftwechsel", "en": "90 90 hip switch", "m": "Hüftrotation", "e": "kg", "s": ["Sitzen, beide Knie 90° gebeugt (vorne und seitlich).", "Knie zur anderen Seite kippen.", "Aufrecht bleiben, über das vordere Schienbein lehnen."], "f": ["Rundrücken", "Mit den Händen ziehen"], "r": "8–10 Wechsel", "mob": true}, "couch": {"n": "Couch Stretch (Hüftbeuger)", "en": "couch stretch", "m": "Hüftbeuger, Quadrizeps", "e": "kg", "s": ["Hinteres Knie an der Wand oder am Sofa, Fuß hochgestellt.", "Gesäß anspannen, Becken einrollen.", "Oberkörper langsam aufrichten."], "f": ["Hohlkreuz", "Zu schnell zu weit"], "tip": "Teil von Limber 11. Anfänger stützen die Hände am Boden ab.", "r": "1–2 min je Seite", "mob": true}, "wgs": {"n": "World's Greatest Stretch", "en": "worlds greatest stretch", "m": "Hüfte, Brustwirbelsäule", "e": "kg", "s": ["Großer Ausfallschritt, Hände innen neben den vorderen Fuß.", "Ellbogen Richtung Boden, dann Arm zur Decke drehen.", "Seite wechseln."], "f": ["Hinteres Bein sackt ab", "Hektisch"], "r": "5 je Seite", "mob": true}, "pancake": {"n": "Pancake / Pike-Dehnung", "en": "pancake stretch", "m": "Beinbeuger, Adduktoren", "e": "kg", "s": ["Sitzen, Beine gegrätscht (Pancake) oder geschlossen (Pike).", "Mit geradem Rücken aus der Hüfte nach vorn lehnen.", "10 leichte Wipp-Bewegungen, dann 10, 20, 30 s halten."], "f": ["Rücken rundet", "Ziehen bis Schmerz"], "tip": "Protokoll aus dem r/flexibility-Wiki „Starting to Stretch“.", "r": "3×30 s", "mob": true}, "frog": {"n": "Frosch-Schaukel (Rocking Frog)", "en": "rocking frog stretch", "m": "Adduktoren, Hüfte", "e": "kg", "s": ["Vierfüßlerstand, Knie weit auseinander.", "Hüfte langsam nach hinten und wieder vor schaukeln.", "Bewegung langsam vergrößern."], "f": ["Rücken rundet", "Zu schnell zu weit"], "tip": "Aus Limber 11.", "r": "10 Wiederholungen", "mob": true}, "dislocate": {"n": "Schulterkreisen mit Band oder Stab", "en": "band shoulder dislocates", "m": "Schultern, Brust", "e": "kg", "s": ["Band oder Stab weit fassen, Arme gestreckt.", "Langsam über Kopf nach hinten und zurück führen.", "Griff schrittweise enger."], "f": ["Arme beugen sich", "Bei Schmerz weitermachen"], "tip": "Aufwärmen der BWF-Routine.", "r": "10 Wiederholungen", "mob": true}, "wristprep": {"n": "Handgelenk-Vorbereitung", "en": "wrist warm up mobility", "m": "Handgelenke, Unterarme", "e": "kg", "s": ["Im Vierfüßlerstand Handflächen in verschiedene Richtungen drehen.", "Gewicht vor, zurück und seitlich verlagern.", "Auch auf den Handrücken leicht belasten."], "f": ["Zu viel Gewicht", "Schmerz ignorieren"], "tip": "3–5 Minuten vor Liegestütz, Handstand und L-Sitz.", "r": "3–5 min", "mob": true}, "catcow": {"n": "Katze-Kuh", "en": "cat cow", "m": "Wirbelsäule", "e": "kg", "s": ["Vierfüßlerstand.", "Ausatmen und Rücken runden, einatmen und Brust nach vorn öffnen.", "Langsam im Atemrhythmus."], "f": ["Hektisch", "Nur im Nacken bewegen"], "r": "10 Wiederholungen", "mob": true}};
+const NEW_EX={"inclinedb": {"n": "Schrägbankdrücken mit Kurzhanteln", "en": "incline dumbbell press", "m": "Obere Brust, vordere Schulter, Trizeps", "e": "kh", "s": ["Bank auf 30–45° stellen, Hanteln auf den Oberschenkeln mit hochnehmen.", "Schulterblätter zurück und nach unten, Hanteln seitlich der oberen Brust ablassen.", "Nach oben drücken, ohne die Hanteln oben zusammenzuschlagen."], "f": ["Bank zu steil, dann arbeitet vor allem die Schulter", "Zu kurze Bewegung"], "tip": "Hanteln tief ablassen, die Dehnung unten bringt viel für den Muskelaufbau."}, "inclinebb": {"n": "Schrägbankdrücken mit Langhantel", "en": "incline barbell bench press", "m": "Obere Brust, vordere Schulter, Trizeps", "e": "gym", "s": ["Bank auf 30–45°, Schulterblätter zusammen, Füsse fest am Boden.", "Stange kontrolliert zur oberen Brust knapp unter dem Schlüsselbein senken.", "Gerade nach oben drücken."], "f": ["Gesäss hebt ab", "Stange prallt von der Brust"], "tip": "Die Stange Richtung Schlüsselbein führen, nicht zur Brustmitte.", "alt": {"kh": "inclinedb", "kg": "pushup"}}, "dbfly": {"n": "Kurzhantel-Fliegende", "en": "dumbbell fly", "m": "Brust", "e": "kh", "s": ["Rückenlage auf der Bank, Hanteln über der Brust, Ellbogen leicht gebeugt.", "Arme in einem weiten Bogen seitlich absenken, bis die Brust gedehnt ist.", "Im gleichen Bogen zurück nach oben führen."], "f": ["Arme ganz gestreckt (belastet den Ellbogen)", "Wird zur Drückbewegung"], "tip": "Ellbogen etwa 15° gebeugt fixieren und leichtes Gewicht wählen."}, "cablefly": {"n": "Kabelzug-Fliegende (Cable Crossover)", "en": "cable fly crossover", "m": "Brust", "e": "gym", "s": ["Kabelzüge etwa auf Schulterhöhe, einen Schritt nach vorn treten.", "Mit leicht gebeugten Armen die Griffe im Bogen vor der Brust zusammenführen.", "Langsam zurück, bis die Brust gedehnt ist."], "f": ["Ellbogenwinkel ändert sich (Drückbewegung)", "Oberkörper schwingt mit"], "tip": "Die Dehnung hinten betonen und den Ellbogenwinkel fixieren.", "alt": {"kh": "dbfly", "kg": "pushup"}}, "chestpress": {"n": "Brustpresse (Maschine)", "en": "machine chest press", "m": "Brust, Trizeps, vordere Schulter", "e": "gym", "s": ["Sitz so einstellen, dass die Griffe auf Höhe der mittleren Brust sind.", "Schulterblätter an die Lehne, Griffe nach vorn drücken.", "Kontrolliert zurück, bis die Brust gedehnt ist."], "f": ["Schultern rollen nach vorn", "Gewicht knallt zurück"], "tip": "Gut für sichere Sätze bis nah ans Muskelversagen.", "alt": {"kh": "dbbench", "kg": "pushup"}}, "pecdeck": {"n": "Butterfly-Maschine (Pec Deck)", "en": "pec deck machine fly", "m": "Brust", "e": "gym", "s": ["Sitz so einstellen, dass die Arme auf Schulterhöhe sind.", "Griffe oder Polster vor der Brust zusammenführen.", "Langsam öffnen, bis die Brust gedehnt ist."], "f": ["Schultern heben sich", "Zu kleine Bewegung"], "alt": {"kh": "dbfly", "kg": "pushup"}}, "chinup": {"n": "Chin-up (Klimmzug im Untergriff)", "en": "chin-up", "m": "Latissimus, Bizeps", "e": "kg", "s": ["Stange schulterbreit im Untergriff (Handflächen zu dir) greifen.", "Aus dem gestreckten Hang die Brust zur Stange ziehen.", "Kontrolliert ganz ablassen."], "f": ["Halbe Wiederholungen", "Schwung aus den Beinen"], "tip": "Etwas leichter als der Klimmzug im Obergriff und gut für den Bizeps."}, "cablerow": {"n": "Rudern am Kabelzug (sitzend)", "en": "seated cable row", "m": "Mittlerer Rücken, Latissimus, Bizeps", "e": "gym", "s": ["Füsse abstützen, Knie leicht gebeugt, Oberkörper aufrecht.", "Griff zum Bauch ziehen, Schulterblätter zusammenziehen.", "Vorne die Schulterblätter bewusst auseinandergehen lassen."], "f": ["Oberkörper schaukelt vor und zurück", "Schultern ziehen hoch"], "tip": "Vorn die Schulterblätter aufgehen lassen, hinten zusammenziehen.", "alt": {"kh": "dbrow", "kg": "invrow"}}, "tbarrow": {"n": "T-Bar-Rudern", "en": "t-bar row", "m": "Mittlerer Rücken, Latissimus", "e": "gym", "s": ["Über die Stange stellen oder Brust ans Polster legen.", "Mit neutralem Rücken die Griffe zur unteren Brust ziehen.", "Kontrolliert ablassen, unten strecken."], "f": ["Rundrücken", "Schwung aus der Hüfte"], "alt": {"kh": "chestrow", "kg": "invrow"}}, "chestrow": {"n": "Brustgestütztes Kurzhantelrudern", "en": "chest supported dumbbell row", "m": "Oberer Rücken, Latissimus", "e": "kh", "s": ["Bank auf etwa 30°, Brust auf das Polster legen.", "Hanteln Richtung Hüfte ziehen, Ellbogen nah am Körper.", "Unten die Schulterblätter auseinandergehen lassen."], "f": ["Brust hebt vom Polster ab", "Zug nur aus den Armen"], "tip": "Die Brust am Polster nimmt den Schwung raus, so arbeitet nur der Rücken."}, "straightpull": {"n": "Überzüge am Kabel (Straight-Arm Pulldown)", "en": "straight arm cable pulldown pullover", "m": "Latissimus", "e": "gym", "s": ["Vor dem hohen Kabelzug stehen, leicht vorgebeugt, Arme fast gestreckt.", "Stange oder Seil im Bogen bis zu den Oberschenkeln ziehen.", "Langsam zurück, bis der Latissimus gedehnt ist."], "f": ["Arme beugen sich (wird zum Trizepsdrücken)", "Oberkörper wippt"], "alt": {"kh": "dbpullover", "kg": "pullup"}}, "dbpullover": {"n": "Kurzhantel-Pullover", "en": "dumbbell pullover", "m": "Latissimus, Brust", "e": "kh", "s": ["Quer oder längs auf der Bank, Hantel mit beiden Händen über der Brust.", "Mit leicht gebeugten Armen hinter den Kopf absenken.", "Im Bogen zurück über die Brust."], "f": ["Zu tief bei Schulterproblemen", "Hohlkreuz"]}, "shrug": {"n": "Shrugs (Schulterheben)", "en": "shrugs", "m": "Oberer Trapezmuskel", "e": "kh", "s": ["Hanteln oder Langhantel seitlich bzw. vor dem Körper halten.", "Schultern gerade nach oben zu den Ohren ziehen.", "Oben kurz halten, langsam absenken."], "f": ["Schultern kreisen", "Zu kleiner Bewegungsumfang"]}, "backext": {"n": "Rückenstrecker (45° Hyperextension)", "en": "back extension hyperextension", "m": "Unterer Rücken, Gesäss, Beinbeuger", "e": "gym", "s": ["Polster knapp unter der Hüfte, Füsse fixiert.", "Oberkörper aus der Hüfte absenken.", "Hüfte strecken und Gesäss anspannen, bis der Körper eine Linie bildet."], "f": ["Überstrecken ins Hohlkreuz", "Schwung"], "tip": "Mit rundem oberen Rücken und Fokus aufs Gesäss wird es eine sehr gute Gesässübung.", "alt": {"kh": "dbrdl", "kg": "slrdl"}}, "machinepress": {"n": "Schulterpresse (Maschine)", "en": "machine shoulder press", "m": "Schultern, Trizeps", "e": "gym", "s": ["Sitz so einstellen, dass die Griffe auf Schulterhöhe sind.", "Rücken an die Lehne, Griffe nach oben drücken.", "Kontrolliert bis Schulterhöhe zurück."], "f": ["Hohlkreuz", "Halbe Wiederholungen"], "alt": {"kh": "dbohp", "kg": "pikepush"}}, "reversefly": {"n": "Reverse Flys (hintere Schulter)", "en": "rear delt fly reverse pec deck", "m": "Hintere Schulter, oberer Rücken", "e": "kh", "s": ["Vorgebeugt oder mit der Brust auf einer Schrägbank, leichte Hanteln.", "Arme seitlich nach aussen heben, Ellbogen leicht gebeugt.", "Langsam absenken."], "f": ["Zu schweres Gewicht", "Schulterblätter statt Schultern arbeiten"], "tip": "Leicht bleiben und die hintere Schulter arbeiten lassen."}, "facepull": {"n": "Face Pull", "en": "face pull", "m": "Hintere Schulter, Rotatorenmanschette, oberer Rücken", "e": "gym", "s": ["Seil am Kabelzug auf Stirnhöhe, Ellbogen hoch.", "Seil Richtung Gesicht ziehen und die Hände dabei nach aussen drehen.", "Kontrolliert zurück."], "f": ["Zu schwer, wird zum Rudern", "Ellbogen fallen ab"], "tip": "Viele Wiederholungen (15–20) mit leichtem Gewicht.", "alt": {"kh": "reversefly", "kg": "bandpull"}}, "cablelateral": {"n": "Seitheben am Kabel", "en": "cable lateral raise", "m": "Seitliche Schulter", "e": "gym", "s": ["Seitlich neben den tiefen Kabelzug stellen, Griff mit der entfernten Hand.", "Arm seitlich bis Schulterhöhe heben.", "Langsam ab, unten nicht ablegen."], "f": ["Schwung", "Schulter zieht zum Ohr"], "tip": "Das Kabel hält die Spannung auch unten, deshalb oft besser als Kurzhanteln.", "alt": {"kh": "lateral", "kg": "pikepush"}}, "uprow": {"n": "Aufrechtes Rudern", "en": "upright row", "m": "Seitliche Schulter, Trapez", "e": "kh", "s": ["Stange oder Hanteln vor den Oberschenkeln, etwas weiter als schulterbreit greifen.", "Ellbogen voran bis etwa Brusthöhe hochziehen.", "Langsam absenken."], "f": ["Zu enger Griff", "Zu hoch gezogen bei Schulterschmerzen"], "tip": "Weiter Griff und nur bis Brusthöhe schont die Schulter."}, "bandpull": {"n": "Band Pull-Aparts", "en": "band pull apart", "m": "Hintere Schulter, oberer Rücken", "e": "kh", "s": ["Widerstandsband schulterbreit vor der Brust halten, Arme gestreckt.", "Band auseinanderziehen, bis es die Brust berührt.", "Kontrolliert zurück."], "f": ["Hohlkreuz", "Schultern ziehen hoch"], "tip": "Gut als Aufwärmübung vor Bank- und Schulterdrücken."}, "frontraise": {"n": "Frontheben", "en": "front raise", "m": "Vordere Schulter", "e": "kh", "s": ["Hanteln vor den Oberschenkeln halten.", "Arme gestreckt nach vorn bis Schulterhöhe heben.", "Langsam absenken."], "f": ["Schwung aus dem Rücken", "Zu hoch"], "tip": "Meist überflüssig, wenn du schon drückst, die vordere Schulter arbeitet dabei viel mit."}, "hammer": {"n": "Hammer-Curls", "en": "hammer curl", "m": "Bizeps, Oberarmspeichenmuskel, Unterarme", "e": "kh", "s": ["Hanteln mit neutralem Griff (Daumen nach oben) seitlich halten.", "Hanteln hochbeugen, Ellbogen am Körper.", "Langsam absenken."], "f": ["Schwung", "Ellbogen wandern nach vorn"]}, "bbcurl": {"n": "Langhantel- oder SZ-Curl", "en": "barbell ez bar curl", "m": "Bizeps", "e": "gym", "s": ["Stange schulterbreit im Untergriff, Ellbogen am Körper.", "Stange zu den Schultern beugen.", "Langsam vollständig ablassen."], "f": ["Schwung aus dem Rücken", "Ellbogen nach vorn"], "tip": "Die SZ-Stange ist angenehmer für die Handgelenke.", "alt": {"kh": "curl", "kg": "chinup"}}, "inclinecurl": {"n": "Schrägbank-Curls", "en": "incline dumbbell curl", "m": "Bizeps (langer Kopf)", "e": "kh", "s": ["Bank auf etwa 45°, Arme hängen gerade nach unten.", "Hanteln hochbeugen, Oberarme bleiben senkrecht.", "Ganz langsam ablassen bis zur Dehnung."], "f": ["Schultern rollen nach vorn", "Zu schwer"], "tip": "Die gedehnte Position macht diese Übung besonders wirksam."}, "preacher": {"n": "Scottcurls (Preacher Curl)", "en": "preacher curl", "m": "Bizeps", "e": "gym", "s": ["Oberarme auf das Pult legen, Achseln an die Kante.", "Hantel oder Stange hochbeugen.", "Fast ganz strecken, ohne abzulegen."], "f": ["Unten ruckartig", "Gesäss hebt ab"], "alt": {"kh": "curl", "kg": "chinup"}}, "cablecurl": {"n": "Kabel-Curls (Bayesian Curl)", "en": "cable curl bayesian", "m": "Bizeps", "e": "gym", "s": ["Mit dem Rücken zum tiefen Kabelzug, Arm hinter dem Körper.", "Griff nach vorn oben beugen.", "Langsam zurück bis zur Dehnung."], "f": ["Ellbogen wandert nach vorn", "Oberkörper dreht mit"], "alt": {"kh": "inclinecurl", "kg": "chinup"}}, "ohext": {"n": "Trizepsdrücken über Kopf", "en": "overhead triceps extension", "m": "Trizeps (langer Kopf)", "e": "kh", "s": ["Hantel oder Seil mit beiden Händen über den Kopf.", "Unterarme hinter den Kopf absenken, Oberarme bleiben oben.", "Arme wieder strecken."], "f": ["Ellbogen gehen weit auseinander", "Hohlkreuz"], "tip": "Die Dehnung über Kopf trainiert den langen Trizepskopf besonders gut."}, "skull": {"n": "Stirndrücken (Skull Crusher)", "en": "skull crusher lying triceps extension", "m": "Trizeps", "e": "gym", "s": ["Rückenlage, SZ-Stange mit gestreckten Armen über der Brust.", "Stange hinter den Kopf absenken, Oberarme bleiben ruhig.", "Arme strecken."], "f": ["Ellbogen gehen nach aussen", "Zu schwer für die Ellbogen"], "tip": "Stange hinter den Kopf statt zur Stirn führen, das dehnt den Trizeps mehr.", "alt": {"kh": "ohext", "kg": "diamond"}}, "closebench": {"n": "Enges Bankdrücken", "en": "close grip bench press", "m": "Trizeps, Brust", "e": "gym", "s": ["Wie Bankdrücken, Griff etwa schulterbreit.", "Stange zur unteren Brust senken, Ellbogen nah am Körper.", "Nach oben drücken."], "f": ["Griff zu eng (Handgelenke)", "Ellbogen weit ausgestellt"], "alt": {"kh": "dips", "kg": "diamond"}}, "kickback": {"n": "Trizeps-Kickbacks", "en": "triceps kickback", "m": "Trizeps", "e": "kh", "s": ["Vorgebeugt, Oberarm parallel zum Boden am Körper.", "Unterarm nach hinten strecken.", "Langsam zurück."], "f": ["Oberarm sinkt ab", "Schwung"]}, "diamond": {"n": "Diamant-Liegestütz", "en": "diamond push-up", "m": "Trizeps, Brust", "e": "kg", "s": ["Hände unter der Brust, Daumen und Zeigefinger bilden ein Dreieck.", "Körper gerade, Brust zu den Händen senken.", "Hochdrücken."], "f": ["Hüfte hängt", "Ellbogen weit aussen"]}, "wristcurl": {"n": "Handgelenk-Curls", "en": "wrist curl", "m": "Unterarme", "e": "kh", "s": ["Unterarme auf den Oberschenkeln oder der Bank, Handgelenke frei.", "Hantel nur aus dem Handgelenk hochrollen.", "Langsam ab bis in die Finger."], "f": ["Unterarm hebt ab", "Zu schwer"]}, "reversecurl": {"n": "Reverse Curls (Obergriff)", "en": "reverse curl", "m": "Unterarme, Oberarmspeichenmuskel", "e": "kh", "s": ["Stange oder Hanteln im Obergriff (Handrücken oben).", "Hochbeugen, Ellbogen am Körper.", "Langsam absenken."], "f": ["Handgelenk knickt ab", "Schwung"]}, "farmer": {"n": "Farmer's Walk", "en": "farmers walk carry", "m": "Griff, Unterarme, Rumpf, Trapez", "e": "kh", "s": ["Schwere Hanteln oder Kettlebells seitlich aufnehmen.", "Aufrecht mit kurzen, zügigen Schritten gehen.", "Nach 20–40 m kontrolliert abstellen."], "f": ["Rundrücken beim Aufnehmen", "Schultern hängen nach vorn"], "r": "20–40 m"}, "legpress": {"n": "Beinpresse", "en": "leg press", "m": "Quadrizeps, Gesäss", "e": "gym", "s": ["Füsse schulterbreit mittig auf der Plattform, Rücken an der Lehne.", "Plattform absenken, bis die Knie etwa 90° oder tiefer gebeugt sind.", "Hochdrücken, ohne die Knie durchzustrecken."], "f": ["Gesäss hebt vom Polster ab", "Knie fallen nach innen"], "tip": "Nur so tief gehen, wie der untere Rücken am Polster bleibt.", "alt": {"kh": "goblet", "kg": "splitsquat"}}, "legext": {"n": "Beinstrecker", "en": "leg extension", "m": "Quadrizeps", "e": "gym", "s": ["Drehachse der Maschine auf Höhe des Knies, Rücken an der Lehne.", "Beine strecken, oben kurz halten.", "Langsam zurück."], "f": ["Schwung", "Gesäss hebt ab"], "tip": "Langsam ablassen bringt mehr als schweres Gewicht.", "alt": {"kh": "sissy", "kg": "sissy"}}, "hack": {"n": "Hackenschmidt-Kniebeuge", "en": "hack squat", "m": "Quadrizeps, Gesäss", "e": "gym", "s": ["Rücken an das Polster, Schultern unter die Polster.", "Tief in die Hocke gehen.", "Über die ganze Sohle hochdrücken."], "f": ["Halbe Tiefe", "Fersen heben ab"], "tip": "Füsse weiter unten auf der Platte heisst mehr Quadrizeps.", "alt": {"kh": "goblet", "kg": "splitsquat"}}, "frontsquat": {"n": "Frontkniebeuge", "en": "front squat", "m": "Quadrizeps, Rumpf, oberer Rücken", "e": "gym", "s": ["Stange auf den vorderen Schultern, Ellbogen hoch.", "Aufrecht tief in die Hocke gehen.", "Ellbogen oben halten und hochdrücken."], "f": ["Ellbogen fallen ab", "Oberkörper kippt"], "tip": "Die Stange liegt auf den Schultern, nicht in den Händen.", "alt": {"kh": "goblet", "kg": "splitsquat"}}, "stepup": {"n": "Step-ups", "en": "step up", "m": "Quadrizeps, Gesäss", "e": "kg", "s": ["Vor eine kniehohe Box oder Bank stellen, optional Hanteln halten.", "Einen Fuss auf die Box, über dieses Bein hochsteigen.", "Kontrolliert wieder absteigen."], "f": ["Abdrücken mit dem hinteren Bein", "Knie fällt nach innen"]}, "smithsquat": {"n": "Kniebeuge an der Multipresse", "en": "smith machine squat", "m": "Quadrizeps, Gesäss", "e": "gym", "s": ["Stange auf dem oberen Rücken, Füsse etwas vor dem Körper.", "Tief in die Hocke gehen.", "Hochdrücken."], "f": ["Füsse zu weit hinten", "Halbe Tiefe"], "alt": {"kh": "goblet", "kg": "splitsquat"}}, "sissy": {"n": "Sissy Squat", "en": "sissy squat reverse nordic", "m": "Quadrizeps", "e": "kg", "s": ["Mit einer Hand festhalten, auf die Fussballen gehen.", "Knie nach vorn schieben und den Körper als Linie nach hinten lehnen.", "Mit den Oberschenkeln wieder hochdrücken."], "f": ["Hüfte knickt ein", "Zu tief am Anfang"]}, "seatedcurl": {"n": "Beinbeuger sitzend (Seated Leg Curl)", "en": "seated leg curl", "m": "Beinbeuger", "e": "gym", "s": ["Polster über den Knien fixieren, Polster unten knapp über der Ferse.", "Fersen unter den Sitz ziehen.", "Langsam zurück bis kurz vor den Anschlag."], "f": ["Schwung", "Unvollständige Streckung"], "tip": "Sitzend wird der Beinbeuger mehr gedehnt als liegend, das wirkt meist besser.", "alt": {"kh": "nordic", "kg": "nordic"}}, "sldl": {"n": "Kreuzheben mit gestreckten Beinen", "en": "stiff leg deadlift", "m": "Beinbeuger, Gesäss, unterer Rücken", "e": "gym", "s": ["Stange vor den Oberschenkeln, Knie fast gestreckt.", "Hüfte nach hinten, Stange nah an den Beinen absenken.", "Hüfte nach vorn strecken."], "f": ["Rundrücken", "Stange weit vom Körper"], "alt": {"kh": "dbrdl", "kg": "slrdl"}}, "goodmorning": {"n": "Good Morning", "en": "good morning", "m": "Beinbeuger, unterer Rücken, Gesäss", "e": "gym", "s": ["Stange auf dem oberen Rücken wie bei der Kniebeuge.", "Knie leicht gebeugt, Hüfte nach hinten schieben, Oberkörper neigen.", "Mit gestrecktem Rücken aufrichten."], "f": ["Rundrücken", "Zu schwer"], "alt": {"kh": "dbrdl", "kg": "slrdl"}}, "sumo": {"n": "Sumo-Kreuzheben", "en": "sumo deadlift", "m": "Gesäss, Oberschenkel, Rücken", "e": "gym", "s": ["Breiter Stand, Zehen nach aussen, Hände innen zwischen den Beinen.", "Brust hoch, Knie nach aussen drücken.", "Stange nah am Körper hochziehen, oben Hüfte strecken."], "f": ["Knie fallen nach innen", "Hüfte schiesst zuerst hoch"], "alt": {"kh": "goblet", "kg": "glutebridge"}}, "hipabd": {"n": "Abduktoren-Maschine", "en": "hip abduction machine", "m": "Seitliches Gesäss", "e": "gym", "s": ["Polster aussen an den Knien, aufrecht oder leicht vorgelehnt sitzen.", "Beine nach aussen drücken.", "Langsam zurück."], "f": ["Schwung", "Zu kleiner Bewegungsumfang"], "tip": "Leicht nach vorn lehnen trifft das Gesäss besser.", "alt": {"kh": "glutebridge", "kg": "glutebridge"}}, "glutebridge": {"n": "Glute Bridge (Beckenheben)", "en": "glute bridge", "m": "Gesäss, Beinbeuger", "e": "kg", "s": ["Rückenlage, Füsse hüftbreit aufgestellt.", "Becken hochdrücken, bis Oberkörper und Oberschenkel eine Linie bilden.", "Oben Gesäss anspannen, langsam ab. Schwerer einbeinig oder mit Gewicht."], "f": ["Hohlkreuz statt Hüftstreckung", "Füsse zu weit weg"]}, "cablekick": {"n": "Kickbacks am Kabel", "en": "cable glute kickback", "m": "Gesäss", "e": "gym", "s": ["Manschette am Fuss, vor dem tiefen Kabelzug leicht vorgebeugt.", "Bein nach hinten strecken.", "Kontrolliert zurück."], "f": ["Hohlkreuz", "Oberkörper dreht"], "alt": {"kh": "glutebridge", "kg": "glutebridge"}}, "pullthrough": {"n": "Cable Pull-Through", "en": "cable pull through", "m": "Gesäss, Beinbeuger", "e": "gym", "s": ["Mit dem Rücken zum tiefen Kabelzug, Seil zwischen den Beinen.", "Hüfte nach hinten schieben.", "Hüfte nach vorn strecken und Gesäss anspannen."], "f": ["Wird zur Kniebeuge", "Ziehen mit den Armen"], "alt": {"kh": "kbswing", "kg": "glutebridge"}}, "seatedcalf": {"n": "Wadenheben sitzend", "en": "seated calf raise", "m": "Waden (Schollenmuskel)", "e": "gym", "s": ["Polster auf den Oberschenkeln, Vorfüsse auf der Stufe.", "Fersen weit absenken.", "So hoch wie möglich drücken, oben kurz halten."], "f": ["Federn", "Kleiner Bewegungsumfang"], "alt": {"kh": "calf", "kg": "calf"}}, "legpresscalf": {"n": "Wadendrücken an der Beinpresse", "en": "leg press calf raise", "m": "Waden", "e": "gym", "s": ["Nur die Vorfüsse unten auf der Plattform, Beine fast gestreckt.", "Plattform mit den Zehen wegdrücken.", "Fersen langsam weit zurück."], "f": ["Federn ohne Dehnung", "Knie gebeugt"], "alt": {"kh": "calf", "kg": "calf"}}, "hlr": {"n": "Hängendes Beinheben", "en": "hanging leg raise", "m": "Bauch, Hüftbeuger", "e": "kg", "s": ["An der Klimmzugstange hängen.", "Becken einrollen und Knie oder gestreckte Beine anheben.", "Langsam ablassen ohne Schwung."], "f": ["Schwingen", "Nur die Beine heben, Becken bleibt"], "tip": "Das Becken einrollen ist der eigentliche Bauchteil der Übung."}, "cablecrunch": {"n": "Kabel-Crunch (kniend)", "en": "cable crunch", "m": "Bauch", "e": "gym", "s": ["Vor dem hohen Kabelzug knien, Seil neben dem Kopf.", "Mit den Bauchmuskeln zur C-Form einrollen.", "Oben wieder ganz strecken."], "f": ["Ziehen mit den Armen", "Hüfte schaukelt"], "tip": "Gilt in Foren und bei Trainern als eine der besten Bauchübungen.", "alt": {"kh": "crunch", "kg": "crunch"}}, "crunch": {"n": "Crunches / Sit-ups", "en": "crunch sit up", "m": "Bauch", "e": "kg", "s": ["Rückenlage, Füsse aufgestellt.", "Oberkörper einrollen, Lendenwirbel bleiben unten (Crunch) oder ganz hoch (Sit-up).", "Langsam ab."], "f": ["Ziehen am Nacken", "Schwung"]}, "abwheel": {"n": "Bauchroller (Ab Wheel)", "en": "ab wheel rollout", "m": "Bauch, Rumpf", "e": "kh", "s": ["Kniend, Rad unter den Schultern.", "Rad nach vorn rollen, Becken eingerollt, kein Hohlkreuz.", "Mit dem Bauch zurückziehen."], "f": ["Hohlkreuz", "Zu weit am Anfang"]}, "pallof": {"n": "Pallof Press", "en": "pallof press", "m": "Seitliche Bauchmuskeln, Rumpfstabilität", "e": "gym", "s": ["Seitlich zum Kabelzug oder Band, Griff vor der Brust.", "Arme gerade nach vorn drücken und dem Zug widerstehen.", "Zurück zur Brust."], "f": ["Oberkörper dreht mit", "Zu schwer"], "alt": {"kh": "sideplank", "kg": "sideplank"}}, "sidebend": {"n": "Seitbeugen mit Kurzhantel", "en": "dumbbell side bend", "m": "Seitliche Bauchmuskeln", "e": "kh", "s": ["Hantel in einer Hand, aufrecht stehen.", "Seitlich zur Hantel neigen.", "Über die Gegenseite aufrichten."], "f": ["Vorbeugen", "Schwung"]}, "sideplank": {"n": "Seitstütz", "en": "side plank", "m": "Seitliche Bauchmuskeln", "e": "kg", "s": ["Seitlich auf dem Unterarm, Ellbogen unter der Schulter.", "Hüfte hoch, Körper in einer Linie.", "Halten, dann Seite wechseln."], "f": ["Hüfte sinkt", "Oberkörper kippt nach vorn"], "r": "20–45 s je Seite"}, "pushpress": {"n": "Push Press", "en": "push press", "m": "Schultern, Trizeps, Beine", "e": "gym", "s": ["Stange auf den vorderen Schultern.", "Kurz in die Knie dippen und explosiv strecken.", "Den Schwung nutzen, um die Stange über Kopf zu drücken."], "f": ["Dip zu tief", "Stange vor dem Gesicht"], "alt": {"kh": "dbohp", "kg": "pikepush"}}, "kbswing": {"n": "Kettlebell Swing", "en": "kettlebell swing", "m": "Gesäss, Beinbeuger, Rumpf", "e": "kh", "s": ["Kettlebell vor dir, Hüfte nach hinten, Rücken gerade.", "Kettlebell zwischen die Beine schwingen.", "Hüfte explosiv strecken, Kettlebell schwingt bis Brusthöhe."], "f": ["Wird zur Kniebeuge", "Heben mit den Armen"], "tip": "Die Kraft kommt aus der Hüfte, die Arme führen nur."}, "powerclean": {"n": "Umsetzen (Power Clean)", "en": "power clean", "m": "Ganzkörper, Schnellkraft", "e": "gym", "s": ["Startposition wie Kreuzheben, Stange nah an den Schienbeinen.", "Explosiv strecken, Stange hochziehen.", "Unter die Stange gehen und sie auf den vorderen Schultern fangen."], "f": ["Ziehen mit den Armen", "Stange schwingt vom Körper weg"], "tip": "Technisch anspruchsvoll, am besten mit Trainer lernen.", "alt": {"kh": "kbswing", "kg": "glutebridge"}}, "kbsnatch": {"n": "Kettlebell Reissen (Snatch)", "en": "kettlebell snatch", "m": "Ganzkörper, Schultern", "e": "kh", "s": ["Swing-Bewegung einhändig beginnen.", "Kettlebell nah am Körper nach oben ziehen.", "Hand um die Kugel drehen und über Kopf fixieren."], "f": ["Kettlebell schlägt auf den Unterarm", "Hohlkreuz oben"]}, "treadmill": {"n": "Laufband", "en": "treadmill", "m": "Herz-Kreislauf", "e": "gym", "s": ["Mit Gehen beginnen, Tempo langsam steigern.", "Für Zone 2 ein Tempo wählen, bei dem du noch reden kannst.", "Leichte Steigung (1–2 %) entspricht dem Laufen draussen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "stepper": {"n": "Stepper / Treppensteiger", "en": "stair climber stepmill", "m": "Herz-Kreislauf, Beine", "e": "gym", "s": ["Aufrecht stehen, nur leicht am Geländer halten.", "Gleichmässiges Tempo wählen.", "Ganze Fusssohle aufsetzen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "bike": {"n": "Fahrradergometer", "en": "stationary bike", "m": "Herz-Kreislauf, Beine", "e": "gym", "s": ["Sattel so hoch, dass das Knie unten leicht gebeugt ist.", "Trittfrequenz etwa 80–90 pro Minute.", "Widerstand nach Herzfrequenz-Zone wählen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "elliptical": {"n": "Crosstrainer", "en": "elliptical", "m": "Herz-Kreislauf, Ganzkörper", "e": "gym", "s": ["Aufrecht stehen, Arme mitarbeiten lassen.", "Gleichmässiger Rhythmus.", "Gelenkschonend, gut bei Knieproblemen."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "rower": {"n": "Rudergerät", "en": "rowing machine", "m": "Herz-Kreislauf, Rücken, Beine", "e": "gym", "s": ["Reihenfolge: Beine, dann Oberkörper, dann Arme.", "Zurück in umgekehrter Reihenfolge.", "Etwa 20–24 Schläge pro Minute für lockere Einheiten."], "f": ["Zu hohe Intensität bei lockeren Einheiten", "Schlechte Haltung, an den Griffen hängen"], "alt": {"kh": "z2", "kg": "z2"}, "cardio": true}, "inclinepush": {"n": "Schräg-Liegestütz (Hände erhöht)", "en": "incline push up", "m": "Brust, Trizeps", "e": "kg", "s": ["Hände auf Bank, Stuhl oder Tischkante, Körper in einer Linie.", "Brust zur Kante senken, Ellbogen etwa 45° zum Körper.", "Hochdrücken, oben die Schulterblätter auseinanderschieben."], "f": ["Hüfte hängt durch", "Unterlage zu schnell zu tief"], "tip": "Einstieg in den Liegestütz: die Unterlage Woche für Woche tiefer wählen."}, "declinepush": {"n": "Liegestütz mit erhöhten Füssen", "en": "decline push up", "m": "Obere Brust, Schultern, Trizeps", "e": "kg", "s": ["Füsse auf Bank oder Stuhl, Hände schulterbreit am Boden.", "Körper gerade, Brust Richtung Boden senken.", "Hochdrücken bis die Arme gestreckt sind."], "f": ["Hüfte knickt ein", "Kopf hängt"]}, "ppush": {"n": "Pseudo-Planche-Liegestütz", "en": "pseudo planche push up", "m": "Brust, vordere Schulter, Trizeps", "e": "kg", "s": ["Hände auf Hüfthöhe neben dem Körper, Finger zeigen seitlich oder nach hinten.", "Schultern deutlich vor die Hände lehnen.", "Mit gleicher Vorlage absenken und hochdrücken."], "f": ["Vorlage geht während der Wiederholung verloren", "Schultern ziehen hoch"], "tip": "Schwerste Liegestütz-Stufe der BWF-Routine: je weiter die Vorlage, desto schwerer."}, "archhang": {"n": "Schulterblatt-Klimmzug (Scapular Pull)", "en": "scapular pull up arch hang", "m": "Unterer Trapez, Latissimus", "e": "kg", "s": ["Mit gestreckten Armen an der Stange hängen.", "Nur die Schulterblätter nach unten und hinten ziehen, Brust hebt sich.", "Kontrolliert zurück in den Hang."], "f": ["Arme beugen sich", "Schultern ziehen zu den Ohren"], "tip": "Erste Stufe der Klimmzug-Progression aus der BWF-Routine."}, "deadhang": {"n": "Hängen an der Stange (Dead Hang)", "en": "dead hang", "m": "Griffkraft, Schultern", "e": "kg", "s": ["Stange schulterbreit greifen und hängen.", "Passiv: locker hängen. Aktiv: Schultern weg von den Ohren.", "Ruhig atmen und Zeit steigern."], "f": ["Schultern verkrampft hochgezogen", "Schwingen"], "tip": "Wer noch nicht frei hängen kann, nimmt eine niedrige Stange und lässt die Füsse am Boden.", "r": "20–60 s"}, "tuckfl": {"n": "Gehockter Frontlever", "en": "tuck front lever", "m": "Latissimus, Rumpf", "e": "kg", "s": ["Hang an Stange oder Ringen, Knie an die Brust ziehen.", "Mit gestreckten Armen den Rücken waagerecht bringen.", "Position halten, Schulterblätter nach unten drücken."], "f": ["Arme beugen sich", "Rücken rundet zu stark"], "tip": "Fortgeschrittener Ersatz für Rudern, sobald 3×8 breites Rudern sauber klappt.", "r": "3×10–20 s"}, "superman": {"n": "Superman / Umgekehrte Hyperextension", "en": "superman reverse hyperextension", "m": "Unterer Rücken, Gesäss", "e": "kg", "s": ["Bauchlage am Boden oder mit Hüfte auf einer Bankkante.", "Arme und Beine bzw. nur die Beine anheben.", "Oben kurz halten, kontrolliert absenken."], "f": ["Schwung", "Ins Hohlkreuz reissen statt aus dem Gesäss"], "tip": "Rückenstrecker-Platz in der BWF-Routine. Steigern mit Knöchelgewichten."}, "underrow": {"n": "Rudern im Untergriff (Körpergewicht)", "en": "underhand inverted row", "m": "Bizeps, oberer Rücken", "e": "kg", "s": ["Unter einer Stange, enger Untergriff.", "Körper gerade, Brust zur Stange ziehen.", "Kontrolliert ablassen."], "f": ["Hüfte sinkt ab", "Halbe Wiederholungen"], "tip": "Ohne Hanteln eine der besten Bizepsübungen."}, "hspu": {"n": "Handstand-Liegestütz an der Wand", "en": "wall handstand push up", "m": "Schultern, Trizeps", "e": "kg", "s": ["Im Handstand mit dem Bauch zur Wand.", "Kopf kontrolliert Richtung Boden senken, leicht vor die Hände.", "Hochdrücken bis die Arme gestreckt sind."], "f": ["Rücken zur Wand (Hohlkreuz)", "Ellbogen weit nach aussen"], "tip": "Progression: Pike, Pike mit erhöhten Füssen, negative Handstand-Liegestütz, dann voll.", "alt": {"kh": "pikepush", "kg": "pikepush"}}, "bandface": {"n": "Face Pull mit Band", "en": "band face pull", "m": "Hintere Schulter, oberer Rücken", "e": "kg", "s": ["Band auf Gesichtshöhe befestigen.", "Zum Gesicht ziehen, Ellbogen hoch, Hände nach aussen drehen.", "Langsam zurück."], "f": ["Ellbogen fallen ab", "Nach hinten lehnen"]}, "supporthold": {"n": "Stützhalten am Barren", "en": "dip support hold", "m": "Trizeps, Schultern", "e": "kg", "s": ["Am Barren oder an zwei Stühlen hochstützen.", "Arme gestreckt, Schultern aktiv nach unten drücken.", "Position halten."], "f": ["Schultern sacken zu den Ohren", "Ellbogen gebeugt"], "tip": "Erste Dip-Stufe der BWF-Routine, Ziel 3×60 s.", "r": "3×30–60 s"}, "benchdip": {"n": "Bank-Dips", "en": "bench dips", "m": "Trizeps", "e": "kg", "s": ["Hände hinter dir auf eine Bank, Beine nach vorn.", "Absenken bis höchstens 90° im Ellbogen.", "Hochdrücken."], "f": ["Zu tief", "Schultern rollen nach vorn"], "tip": "Schulterbelastend: Barren-Dips sind in den Foren der Standard."}, "bandpushdown": {"n": "Trizepsdrücken mit Band", "en": "band triceps pushdown", "m": "Trizeps", "e": "kg", "s": ["Band oben befestigen, Oberarme am Körper.", "Nach unten strecken.", "Langsam zurück bis 90°."], "f": ["Oberarme bewegen sich", "Oberkörper drückt mit"]}, "bandcurl": {"n": "Bizeps-Curl mit Band", "en": "band biceps curl", "m": "Bizeps", "e": "kg", "s": ["Mit beiden Füssen auf dem Band stehen.", "Ellbogen am Körper, Hände zur Schulter beugen.", "Langsam strecken."], "f": ["Ellbogen wandern nach vorn", "Schwung"]}, "bwsquat": {"n": "Kniebeuge ohne Gewicht", "en": "bodyweight squat", "m": "Quadrizeps, Gesäss", "e": "kg", "s": ["Füsse schulterbreit, Zehen leicht nach aussen.", "Hüfte unter Kniehöhe senken, Knie folgen den Zehen.", "Oben ganz aufrichten."], "f": ["Knie fallen nach innen", "Fersen heben ab"], "tip": "Fersen und grossen Zeh am Boden halten."}, "pistol": {"n": "Pistol Squat (einbeinige Kniebeuge)", "en": "pistol squat", "m": "Quadrizeps, Gesäss, Gleichgewicht", "e": "kg", "s": ["Auf einem Bein, freies Bein nach vorn gestreckt.", "Hüfte nach hinten und unten bis ganz tief.", "Ohne Schwung hochdrücken."], "f": ["Knie wackelt seitlich", "Ferse hebt ab"], "tip": "Gleichgewichtsprobleme liegen meist an den Sprunggelenken. Ein Gegengewicht vorn hilft."}, "shrimp": {"n": "Shrimp Squat", "en": "shrimp squat", "m": "Quadrizeps, Gesäss", "e": "kg", "s": ["Auf einem Bein, das andere Knie nach hinten gebeugt.", "Absenken, bis Knie (und Zehen) des hinteren Beins den Boden berühren.", "Hochdrücken."], "f": ["Oberkörper kippt weit vor", "Abstossen mit dem hinteren Fuss"]}, "cossack": {"n": "Kosakenkniebeuge", "en": "cossack squat", "m": "Quadrizeps, Adduktoren, Gesäss", "e": "kg", "s": ["Sehr breiter Stand.", "Gewicht auf eine Seite verlagern und tief beugen, anderes Bein gestreckt.", "Zur anderen Seite wechseln."], "f": ["Ferse hebt ab", "Rundrücken unten"], "tip": "Kraft und Hüftbeweglichkeit zugleich."}, "tibraise": {"n": "Schienbeinheben an der Wand", "en": "tibialis raise", "m": "Schienbein (Tibialis)", "e": "kg", "s": ["Mit dem Rücken an die Wand lehnen, Füsse etwas vor.", "Zehen hochziehen, Fersen bleiben am Boden.", "Kontrolliert absenken."], "f": ["Schwung", "Fersen heben ab"], "tip": "Beliebt bei Läufern gegen Schienbeinkantensyndrom."}, "clamshell": {"n": "Clamshell (Muschel)", "en": "clamshell exercise", "m": "Seitliches Gesäss", "e": "kg", "s": ["Seitlage, Knie gebeugt, Hüften übereinander.", "Oberes Knie öffnen, Füsse bleiben zusammen.", "Langsam schliessen."], "f": ["Hüfte rollt nach hinten", "Schwung"], "tip": "Teil der Myrtl-Routine für Läufer, mit Mini-Band schwerer."}, "copenhagen": {"n": "Kopenhagener Seitstütz", "en": "copenhagen plank", "m": "Adduktoren, seitlicher Rumpf", "e": "kg", "s": ["Seitstütz, oberes Bein auf einer Bank (Knie = leichter, Fuss = schwerer).", "Hüfte heben, Körper in einer Linie.", "Halten, dann Seite wechseln."], "f": ["Hüfte sinkt ab", "Rumpf verdreht"], "tip": "Stärkt die Adduktoren, bei Läufern und Fussballern sehr beliebt.", "r": "3×15–30 s je Seite"}, "hollow": {"n": "Hollow Body Hold", "en": "hollow body hold", "m": "Bauch, Rumpf", "e": "kg", "s": ["Rückenlage, unteren Rücken in den Boden drücken.", "Schultern und gestreckte Beine anheben.", "Halten und weiteratmen."], "f": ["Hohlkreuz", "Luft anhalten"], "tip": "Beine nur so tief senken, wie der Rücken am Boden bleibt. Ab 60 s zu Hollow Rocks.", "r": "3×20–60 s"}, "lsit": {"n": "L-Sitz", "en": "l-sit", "m": "Bauch, Hüftbeuger, Trizeps", "e": "kg", "s": ["Am Boden, an Parallettes oder am Barren stützen.", "Schultern nach unten drücken, gestreckte Beine waagerecht halten.", "Halten. Leichter: ein Fuss am Boden oder gehockt."], "f": ["Schultern sacken hoch", "Knie gebeugt"], "r": "3×10–30 s"}, "birddog": {"n": "Bird Dog (Vierfüsslerstand diagonal)", "en": "bird dog", "m": "Rumpf, unterer Rücken", "e": "kg", "s": ["Vierfüsslerstand, Rücken neutral.", "Gegengleich Arm und Bein strecken.", "Kurz halten, zurück, Seite wechseln."], "f": ["Becken kippt", "Zu schnell"], "r": "8–12 je Seite"}, "tgu": {"n": "Türkisches Aufstehen (Turkish Get-up)", "en": "turkish get up", "m": "Ganzkörper, Schultern, Rumpf", "e": "kh", "s": ["Rückenlage, Kettlebell mit gestrecktem Arm über der Schulter.", "Über Ellbogen und Hand aufrichten, Hüfte heben, Bein durchfädeln.", "In den Kniestand und Stand, dann rückwärts zurück."], "f": ["Arm mit der Bell beugt sich", "Blick verliert die Bell"], "tip": "Zuerst ohne Gewicht oder mit Schuh auf der Faust lernen. Teil von Simple & Sinister.", "r": "1–3 je Seite"}, "kbpress": {"n": "Kettlebell Umsetzen und Drücken", "en": "kettlebell clean and press", "m": "Schultern, Trizeps, Hüfte", "e": "kh", "s": ["Kettlebell aus dem Swing in die Rack-Position umsetzen.", "Ellbogen an den Rippen, Bell an der Brust.", "Gerade über Kopf drücken und kontrolliert zurück."], "f": ["Bell schlägt aufs Handgelenk", "Ellbogen stellt aus"], "tip": "Die Hand um die Bell einfädeln, nicht drüberschlagen lassen."}, "deepsquat": {"n": "Tiefe Hocke halten", "en": "deep squat hold", "m": "Sprunggelenke, Hüfte", "e": "kg", "s": ["Füsse etwas breiter als schulterbreit, ganz tief hocken.", "Brust hoch, Fersen am Boden.", "Anfangs an etwas festhalten, Zeit steigern."], "f": ["Fersen heben ab", "Rücken rundet stark"], "tip": "Täglich ein paar Minuten verbessert Kniebeuge und Pistol.", "r": "1–3 min", "mob": true}, "hip9090": {"n": "90/90-Hüftwechsel", "en": "90 90 hip switch", "m": "Hüftrotation", "e": "kg", "s": ["Sitzen, beide Knie 90° gebeugt (vorne und seitlich).", "Knie zur anderen Seite kippen.", "Aufrecht bleiben, über das vordere Schienbein lehnen."], "f": ["Rundrücken", "Mit den Händen ziehen"], "r": "8–10 Wechsel", "mob": true}, "couch": {"n": "Couch Stretch (Hüftbeuger)", "en": "couch stretch", "m": "Hüftbeuger, Quadrizeps", "e": "kg", "s": ["Hinteres Knie an der Wand oder am Sofa, Fuss hochgestellt.", "Gesäss anspannen, Becken einrollen.", "Oberkörper langsam aufrichten."], "f": ["Hohlkreuz", "Zu schnell zu weit"], "tip": "Teil von Limber 11. Anfänger stützen die Hände am Boden ab.", "r": "1–2 min je Seite", "mob": true}, "wgs": {"n": "World's Greatest Stretch", "en": "worlds greatest stretch", "m": "Hüfte, Brustwirbelsäule", "e": "kg", "s": ["Grosser Ausfallschritt, Hände innen neben den vorderen Fuss.", "Ellbogen Richtung Boden, dann Arm zur Decke drehen.", "Seite wechseln."], "f": ["Hinteres Bein sackt ab", "Hektisch"], "r": "5 je Seite", "mob": true}, "pancake": {"n": "Pancake / Pike-Dehnung", "en": "pancake stretch", "m": "Beinbeuger, Adduktoren", "e": "kg", "s": ["Sitzen, Beine gegrätscht (Pancake) oder geschlossen (Pike).", "Mit geradem Rücken aus der Hüfte nach vorn lehnen.", "10 leichte Wipp-Bewegungen, dann 10, 20, 30 s halten."], "f": ["Rücken rundet", "Ziehen bis Schmerz"], "tip": "Protokoll aus dem r/flexibility-Wiki „Starting to Stretch“.", "r": "3×30 s", "mob": true}, "frog": {"n": "Frosch-Schaukel (Rocking Frog)", "en": "rocking frog stretch", "m": "Adduktoren, Hüfte", "e": "kg", "s": ["Vierfüsslerstand, Knie weit auseinander.", "Hüfte langsam nach hinten und wieder vor schaukeln.", "Bewegung langsam vergrössern."], "f": ["Rücken rundet", "Zu schnell zu weit"], "tip": "Aus Limber 11.", "r": "10 Wiederholungen", "mob": true}, "dislocate": {"n": "Schulterkreisen mit Band oder Stab", "en": "band shoulder dislocates", "m": "Schultern, Brust", "e": "kg", "s": ["Band oder Stab weit fassen, Arme gestreckt.", "Langsam über Kopf nach hinten und zurück führen.", "Griff schrittweise enger."], "f": ["Arme beugen sich", "Bei Schmerz weitermachen"], "tip": "Aufwärmen der BWF-Routine.", "r": "10 Wiederholungen", "mob": true}, "wristprep": {"n": "Handgelenk-Vorbereitung", "en": "wrist warm up mobility", "m": "Handgelenke, Unterarme", "e": "kg", "s": ["Im Vierfüsslerstand Handflächen in verschiedene Richtungen drehen.", "Gewicht vor, zurück und seitlich verlagern.", "Auch auf den Handrücken leicht belasten."], "f": ["Zu viel Gewicht", "Schmerz ignorieren"], "tip": "3–5 Minuten vor Liegestütz, Handstand und L-Sitz.", "r": "3–5 min", "mob": true}, "catcow": {"n": "Katze-Kuh", "en": "cat cow", "m": "Wirbelsäule", "e": "kg", "s": ["Vierfüsslerstand.", "Ausatmen und Rücken runden, einatmen und Brust nach vorn öffnen.", "Langsam im Atemrhythmus."], "f": ["Hektisch", "Nur im Nacken bewegen"], "r": "10 Wiederholungen", "mob": true}};
 Object.assign(EX,NEW_EX);
 // Maschinen aus Alex' Studio (Technogym, Nautilus)
 Object.assign(EX,{
@@ -645,25 +797,25 @@ Object.assign(EX,{
   armextm:{n:"Trizepsmaschine (Arm Extension)",en:"triceps extension machine",m:"Trizeps",e:"gym",gear:"masch",r:"10–15",alt:{kh:"ohext",kg:"diamond"},
     s:["Sitz so einstellen, dass die Ellbogen auf Höhe der Drehachse am Polster liegen.","Griffe fassen, Arme gebeugt.","Arme strecken, bis sie gerade sind.","Langsam zurück, bis die Ellbogen ganz gebeugt sind."],
     f:["Ellbogen rutschen vom Polster","Schwung aus dem Oberkörper"],tip:"Volle Beugung unten bringt mehr als schweres Gewicht."},
-  hipadd:{n:"Adduktoren-Maschine",en:"hip adduction machine",m:"Adduktoren (Oberschenkel-Innenseite), Gesäß",e:"gym",gear:"masch",r:"12–15",alt:{kh:"goblet",kg:"copenhagen"},
+  hipadd:{n:"Adduktoren-Maschine",en:"hip adduction machine",m:"Adduktoren (Oberschenkel-Innenseite), Gesäss",e:"gym",gear:"masch",r:"12–15",alt:{kh:"goblet",kg:"copenhagen"},
     s:["Beine an die Polster, Startweite so einstellen, dass du eine leichte Dehnung spürst.","Rücken ans Polster, Griffe fassen.","Beine kontrolliert zusammendrücken.","Langsam öffnen bis zur Dehnung."],
     f:["Startweite zu gross am Anfang","Gewicht zusammenknallen lassen"],tip:"Kräftige Adduktoren helfen bei Kniebeugen und schützen die Leiste, etwa beim Padel."},
-  glutemach:{n:"Gesäßmaschine (Glute Kickback)",en:"glute kickback machine",m:"Gesäß",e:"gym",gear:"masch",r:"10–15",alt:{kh:"hipthrust",kg:"glutebridge"},
-    s:["Nach Gerät stehend oder kniend einsteigen, Fuss oder Kniekehle an das Polster.","Oberkörper stabil abstützen, Bauch fest.","Bein nach hinten strecken, bis die Hüfte gestreckt ist, oben das Gesäß anspannen.","Langsam zurück, dann die andere Seite."],
+  glutemach:{n:"Gesässmaschine (Glute Kickback)",en:"glute kickback machine",m:"Gesäss",e:"gym",gear:"masch",r:"10–15",alt:{kh:"hipthrust",kg:"glutebridge"},
+    s:["Nach Gerät stehend oder kniend einsteigen, Fuss oder Kniekehle an das Polster.","Oberkörper stabil abstützen, Bauch fest.","Bein nach hinten strecken, bis die Hüfte gestreckt ist, oben das Gesäss anspannen.","Langsam zurück, dann die andere Seite."],
     f:["Hohlkreuz statt Hüftstreckung","Schwung"],tip:"Nur bis zur gestreckten Hüfte, nicht weiter ins Hohlkreuz."},
-  hipthrustm:{n:"Hip-Thrust-Maschine (Glute Drive)",en:"hip thrust machine glute drive",m:"Gesäß, Beinbeuger",e:"gym",gear:"masch",r:"8–12",alt:{kh:"hipthrust",kg:"glutebridge"},
-    s:["Rücken ans Polster, Gurt über die Hüfte legen.","Füsse hüftbreit, Knie etwa 90° gebeugt.","Hüfte nach oben strecken, oben das Gesäß fest anspannen.","Kontrolliert absenken."],
+  hipthrustm:{n:"Hip-Thrust-Maschine (Glute Drive)",en:"hip thrust machine glute drive",m:"Gesäss, Beinbeuger",e:"gym",gear:"masch",r:"8–12",alt:{kh:"hipthrust",kg:"glutebridge"},
+    s:["Rücken ans Polster, Gurt über die Hüfte legen.","Füsse hüftbreit, Knie etwa 90° gebeugt.","Hüfte nach oben strecken, oben das Gesäss fest anspannen.","Kontrolliert absenken."],
     f:["Hohlkreuz oben","Füsse zu weit vorne (dann arbeiten die Beinbeuger)"],tip:"Kinn leicht zur Brust, dann bleibt das Becken neutral."},
-  lowerback:{n:"Rückenstrecker-Maschine (Lower Back)",en:"lower back extension machine",m:"Unterer Rücken, Gesäß",e:"gym",gear:"masch",r:"10–15",alt:{kh:"dbrdl",kg:"superman"},
+  lowerback:{n:"Rückenstrecker-Maschine (Lower Back)",en:"lower back extension machine",m:"Unterer Rücken, Gesäss",e:"gym",gear:"masch",r:"10–15",alt:{kh:"dbrdl",kg:"superman"},
     s:["Sitz und Rückenpolster so einstellen, dass das Polster am oberen Rücken liegt, Gurt über die Oberschenkel.","Arme vor der Brust kreuzen.","Oberkörper kontrolliert nach hinten strecken bis zur aufrechten Haltung.","Langsam nach vorn zurück."],
     f:["Ruckartig strecken","Zu weit nach hinten ins Hohlkreuz"],tip:"Langsam und mit moderatem Gewicht, der untere Rücken mag keinen Schwung."},
   kneelcurl:{n:"Beinbeuger kniend (Kneeling Leg Curl)",en:"kneeling leg curl machine",m:"Beinbeuger",e:"gym",gear:"masch",r:"8–12",alt:{kh:"dbrdl",kg:"nordic"},
-    s:["Knie auf das Polster, Ferse unter die Rolle, Unterarme abstützen.","Hüfte gestreckt halten.","Ferse zum Gesäß beugen, oben kurz halten.","Langsam strecken, dann die andere Seite."],
+    s:["Knie auf das Polster, Ferse unter die Rolle, Unterarme abstützen.","Hüfte gestreckt halten.","Ferse zum Gesäss beugen, oben kurz halten.","Langsam strecken, dann die andere Seite."],
     f:["Hüfte knickt ein","Schwung"],tip:"Einseitig trainierst du beide Beine gleich stark."},
-  pendulum:{n:"Pendel-Kniebeuge (Pendulum Squat)",en:"pendulum squat machine",m:"Quadrizeps, Gesäß",e:"gym",gear:"masch",r:"8–12",alt:{kh:"goblet",kg:"splitsquat"},
+  pendulum:{n:"Pendel-Kniebeuge (Pendulum Squat)",en:"pendulum squat machine",m:"Quadrizeps, Gesäss",e:"gym",gear:"masch",r:"8–12",alt:{kh:"goblet",kg:"splitsquat"},
     s:["Rücken ans Polster, Schultern unter die Polster, Füsse etwa mittig auf die Plattform.","Sicherung lösen.","Tief in die Knie gehen, so weit es mit geradem Rücken geht.","Über die ganze Fusssohle hochdrücken."],
     f:["Fersen heben ab","Nur halbe Tiefe"],tip:"Erlaubt sehr tiefe Kniebeugen mit wenig Last auf dem Rücken, ideal für den Quadrizeps."},
-  beltsquat:{n:"Belt Squat (Hüftgurt-Kniebeuge)",en:"belt squat machine",m:"Quadrizeps, Gesäß",e:"gym",gear:"masch",r:"8–12",alt:{kh:"goblet",kg:"splitsquat"},
+  beltsquat:{n:"Belt Squat (Hüftgurt-Kniebeuge)",en:"belt squat machine",m:"Quadrizeps, Gesäss",e:"gym",gear:"masch",r:"8–12",alt:{kh:"goblet",kg:"splitsquat"},
     s:["Gurt um die Hüfte legen und einhaken, auf die Plattform stellen.","Griffe locker halten, Oberkörper aufrecht.","In die Hocke gehen, Knie über die Zehen.","Hochdrücken bis zum Stand."],
     f:["Mit den Armen ziehen","Knie fallen nach innen"],tip:"Die Last hängt an der Hüfte, die Wirbelsäule wird kaum belastet."},
   standcalf:{n:"Wadenheben stehend (Maschine)",en:"standing calf raise machine",m:"Waden",e:"gym",gear:"masch",r:"10–15",alt:{kh:"calf",kg:"calf"},
@@ -673,7 +825,7 @@ Object.assign(EX,{
     s:["Griffe seitlich fassen, aufrecht stehen oder sitzen.","Arme gestreckt lassen.","Schultern gerade nach oben zu den Ohren ziehen, kurz halten.","Langsam absenken."],
     f:["Schultern kreisen","Mit den Armen beugen"],tip:"Gerade hoch und runter, kein Kreisen."}
 });
-const EX_TIPS={"bench": "Füße fest in den Boden drücken und die Schulterblätter die ganze Zeit zusammenhalten.", "squat": "Vor dem Abstieg tief einatmen und den Bauch fest anspannen. Lieber weniger Gewicht und volle Tiefe.", "deadlift": "Vor dem Ziehen Spannung aufbauen, die Stange nicht vom Boden reißen.", "latpull": "Mit den Ellbogen ziehen, nicht mit den Händen.", "ohp": "Gesäß und Bauch fest, strikt drücken ohne Schwung aus den Beinen.", "row": "Wenn die Hüfte mitschwingt, ist das Gewicht zu schwer.", "lateral": "Nur bis Schulterhöhe und ohne Schwung, lieber leichter.", "pullup": "Volle Bewegung: unten ganz strecken, oben die Brust zur Stange.", "rdl": "Nur so tief, wie der Rücken gerade bleibt.", "triceps": "Die Oberarme bleiben fest am Körper, nur der Unterarm bewegt sich.", "dips": "Für die Brust leicht nach vorn lehnen, für den Trizeps aufrecht bleiben.", "splitsquat": "Das vordere Bein arbeitet, das hintere hält nur die Balance.", "legcurl": "Hüfte bleibt am Polster, langsam zurück.", "hipthrust": "Oben die Knie etwa 90° und das Gesäß fest anspannen.", "calf": "Unten volle Dehnung und kurz halten, nicht federn.", "plank": "Für Muskelaufbau weniger wirksam als Kabel-Crunch oder Beinheben, gut für Stabilität.", "pushup": "Ellbogen eng am Körper, oben die Schulterblätter auseinanderschieben.", "invrow": "Rudern ist laut BWF-Routine Pflicht und wird nicht durch Klimmzüge ersetzt.", "pikepush": "Kopf vor die Hände bringen, nicht zwischen sie, dann bleiben die Ellbogen eng.", "nordic": "Mit Band unterstützen, bis du die Absenkung kontrollierst.", "slrdl": "Flüssig bewegen statt roboterhaft, bei Wackeln mit einer Hand abstützen.", "goblet": "Ellbogen drücken die Knie unten nach außen, kurz in der Tiefe „hebeln“.", "deadbug": "Nur so weit strecken, wie der untere Rücken am Boden bleibt.", "lunge": "Rückwärts-Ausfallschritte sind knieschonender als vorwärts."};
+const EX_TIPS={"bench": "Füsse fest in den Boden drücken und die Schulterblätter die ganze Zeit zusammenhalten.", "squat": "Vor dem Abstieg tief einatmen und den Bauch fest anspannen. Lieber weniger Gewicht und volle Tiefe.", "deadlift": "Vor dem Ziehen Spannung aufbauen, die Stange nicht vom Boden reissen.", "latpull": "Mit den Ellbogen ziehen, nicht mit den Händen.", "ohp": "Gesäss und Bauch fest, strikt drücken ohne Schwung aus den Beinen.", "row": "Wenn die Hüfte mitschwingt, ist das Gewicht zu schwer.", "lateral": "Nur bis Schulterhöhe und ohne Schwung, lieber leichter.", "pullup": "Volle Bewegung: unten ganz strecken, oben die Brust zur Stange.", "rdl": "Nur so tief, wie der Rücken gerade bleibt.", "triceps": "Die Oberarme bleiben fest am Körper, nur der Unterarm bewegt sich.", "dips": "Für die Brust leicht nach vorn lehnen, für den Trizeps aufrecht bleiben.", "splitsquat": "Das vordere Bein arbeitet, das hintere hält nur die Balance.", "legcurl": "Hüfte bleibt am Polster, langsam zurück.", "hipthrust": "Oben die Knie etwa 90° und das Gesäss fest anspannen.", "calf": "Unten volle Dehnung und kurz halten, nicht federn.", "plank": "Für Muskelaufbau weniger wirksam als Kabel-Crunch oder Beinheben, gut für Stabilität.", "pushup": "Ellbogen eng am Körper, oben die Schulterblätter auseinanderschieben.", "invrow": "Rudern ist laut BWF-Routine Pflicht und wird nicht durch Klimmzüge ersetzt.", "pikepush": "Kopf vor die Hände bringen, nicht zwischen sie, dann bleiben die Ellbogen eng.", "nordic": "Mit Band unterstützen, bis du die Absenkung kontrollierst.", "slrdl": "Flüssig bewegen statt roboterhaft, bei Wackeln mit einer Hand abstützen.", "goblet": "Ellbogen drücken die Knie unten nach aussen, kurz in der Tiefe „hebeln“.", "deadbug": "Nur so weit strecken, wie der untere Rücken am Boden bleibt.", "lunge": "Rückwärts-Ausfallschritte sind knieschonender als vorwärts."};
 for(const [k,t] of Object.entries(EX_TIPS)) if(EX[k]&&!EX[k].tip) EX[k].tip=t;
 const EQ_RANK = {kg:0,kh:1,gym:2};
 /* Gerät einer Übung, damit sich einzelne Geräte (z. B. die Langhantel) aus dem Plan ausschliessen lassen */
@@ -1193,7 +1345,7 @@ function planFor(dateIso){
   const cx=new Set(state.cancel||[]);
   if(d<start||!p.weekdays.includes(isoWd(d))||cx.has(dateIso)) return null;
   let count=0;
-  for(let t=start.getTime(); t<d.getTime(); t+=DAY){const x=new Date(t); if(p.weekdays.includes(isoWd(x))&&!cx.has(iso(x))) count++;}
+  for(const x=new Date(start.getFullYear(),start.getMonth(),start.getDate()); x<d; x.setDate(x.getDate()+1)){if(p.weekdays.includes(isoWd(x))&&!cx.has(iso(x))) count++;}
   // Sommerzeit-sicher: count über Kalendertage
   const sp=splitFor(p);
   const week=Math.floor(Math.round((mondayOf(d)-mondayOf(start))/DAY)/7);
@@ -1228,32 +1380,47 @@ function sessionHtml(s){
   </li>`).join("")}</ul>`;
 }
 
+function weekInfo(){
+  const wk=mondayOf(TODAY), days=[]; let planned=0, done=0;
+  for(let i=0;i<7;i++){const k=iso(new Date(wk.getFullYear(),wk.getMonth(),wk.getDate()+i)), s=sessionFor(k), d=state.done[k]; if(s||d) planned++; if(d) done++; days.push({k,s,d})}
+  return {days,planned,done};
+}
 function heroHtml(){
   const h=new Date().getHours(), greet=h<11?"Guten Morgen":h<17?"Hallo":"Guten Abend";
-  const doneToday=state.done[todayIso], d=nextTrainingDate(), s=d?sessionFor(d):null;
-  const wk=mondayOf(TODAY); let planned=0, doneW=0;
-  for(let i=0;i<7;i++){const k=iso(new Date(wk.getFullYear(),wk.getMonth(),wk.getDate()+i)); if(sessionFor(k)) planned++; if(state.done[k]) doneW++}
-  const T=targets(state.profile), prot=(state.food[todayIso]||[]).reduce((a,x)=>a+x.p,0), st=weekStreak();
-  const pct=planned?Math.min(1,doneW/planned):0, R=26, C=2*Math.PI*R;
-  const dd=d?parseIso(d):null, when=!d?"":d===todayIso?"Heute":d===iso(new Date(TODAY.getTime()+DAY))?"Morgen":`${WD[isoWd(dd)]}, ${dd.getDate()}.${dd.getMonth()+1}.`;
+  const doneToday=state.done[todayIso], d=nextTrainingDate(), s=d?sessionFor(d):null, running=ui.run&&!ui.run.edit;
+  const dd=d?parseIso(d):null, when=!d?"":d===todayIso?"Heute":d===iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+1))?"Morgen":`${WD[isoWd(dd)]}, ${dd.getDate()}.${dd.getMonth()+1}.`;
   const est=s?Math.round((s.items.reduce((a,it)=>a+(it.role==="cardio"?20:it.sets*(1+restSec(it.rest)/60)),0)+10)/5)*5:0;
-  return `<section class="hero${s&&!doneToday?" c-"+s.c:""}">
-    <div class="hero-grid"><div style="min-width:0">
-      <div class="hl">${greet}${ui.run&&!ui.run.edit?" · Training läuft":""}</div>
-      ${doneToday&&(!d||d!==todayIso)?`<h2>Heute erledigt ✓</h2><div class="meta">Stark! ${s?`Als Nächstes: ${esc(s.name)}, ${when}.`:"Erhol dich gut."}</div>`
-        :s?`<h2>${esc(s.name)}</h2><div class="meta">${when} · ${s.items.length} Übungen · ca. ${est} min${s.deload?" · Deload":""}</div>`
-        :`<h2>Kein Training geplant</h2><div class="meta">Lege Trainingstage im Profil fest.</div>`}
-    </div>
-    <svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Diese Woche ${doneW} von ${planned} Einheiten" style="flex:none">
-      <circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/>
-      <circle cx="32" cy="32" r="${R}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}" transform="rotate(-90 32 32)"/>
-      <text x="32" y="37" text-anchor="middle" fill="#fff" style="font:800 15px var(--f-display)">${doneW}/${planned}</text></svg></div>
-    <div class="hero-stats"><span>🔥 ${st} ${st===1?"Woche":"Wochen"} Serie</span><span>🥩 ${prot}/${T.prot} g Protein</span></div>
-    ${s&&!(doneToday&&d!==todayIso)?`<div class="row" style="margin-top:14px;position:relative;z-index:1">${ui.run&&!ui.run.edit?`<button class="go" data-goto="training">Weiter trainieren</button>`:`<button class="go" data-start="${d}">Training starten</button>`}<button class="ghostw" data-day="${d}">Details</button></div>`:""}
+  const fin=doneToday&&d!==todayIso&&!running;
+  const n=fin?setCount(doneToday.sets):0;
+  return `<section class="hero${fin?" calm":""}">
+    <div class="hl">${running?"Training läuft":greet}</div>
+    ${fin?`<h2>Heute erledigt ✓</h2><div class="meta">${n?`${n} Sätze${doneToday.min?` in ${doneToday.min} min`:""}. `:""}${s?`Als Nächstes: ${esc(s.name)}, ${when}.`:"Erhol dich gut."}</div>`
+      :s?`<h2>${esc(s.name)}</h2><div class="meta">${when} · ${s.items.length} Übungen · ca. ${est} min${s.deload?" · Deload":""}</div>
+        <button class="go" ${running?`data-goto="training"`:`data-start="${d}"`}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>${running?"Weiter trainieren":"Training starten"}</button>`
+      :`<h2>Kein Training geplant</h2><div class="meta">Lege Trainingstage im Profil fest.</div>`}
   </section>`;
 }
+/* Woche auf einen Blick; ein Tipp auf «Monat» öffnet den ganzen Kalender */
+function weekHtml(){
+  const W=weekInfo(), st=weekStreak();
+  return `<section class="panel week">
+    <div class="week-hd"><b>${W.done} von ${W.planned} diese Woche</b><span class="muted small">${st>1?`${st} Wochen in Folge`:""}</span><button class="linkbtn small" data-calfull="1" aria-expanded="${!!ui.calFull}">${ui.calFull?"Woche":"Monat"}</button></div>
+    ${ui.calFull?"":`<div class="weekrow">${W.days.map((x,i)=>{const d=parseIso(x.k), act=!x.s&&!x.d&&state.acts.some(a=>a.date===x.k);
+      return `<button class="wday${x.d?" done":x.s?" plan":act?" act":""}${x.k===todayIso?" today":""}${x.k===ui.sel?" sel":""}" data-day="${x.k}" aria-label="${WD[i]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}${x.d?", erledigt":x.s?", "+esc(x.s.name)+" geplant":""}"><span>${WD[i]}</span><i>${x.d?"✓":d.getDate()}</i></button>`}).join("")}</div>`}
+  </section>`;
+}
+/* Drei Werte des Tages; ein Tipp führt zur passenden Seite */
+function todayTiles(){
+  const T=targets(state.profile), f=foodDay(todayIso), H=state.health||{}, last=a=>a&&a.length?a[a.length-1]:null, sl=last(H.sleep), rs=last(H.rest);
+  const bar=(v,g,c)=>`<span class="tbar"><i style="width:${Math.min(100,g?v/g*100:0)}%;background:${c}"></i></span>`, out=[];
+  out.push(`<button class="ttile" data-goto="ernaehrung"><span class="tl">Protein</span><b class="mono">${Math.round(f.p)}<small> / ${T.prot} g</small></b>${bar(f.p,T.prot,"var(--green)")}</button>`);
+  out.push(`<button class="ttile" data-goto="ernaehrung"><span class="tl">Kalorien</span><b class="mono">${fmt(f.k)}<small> / ${fmt(T.kcal)}</small></b>${bar(f.k,T.kcal,"var(--accent)")}</button>`);
+  // Vor dem Training zeigt der Trainer-Check dieselben Werte
+  if((sl||rs)&&!(C().on&&readyHtml())) out.push(`<button class="ttile" data-goto="wear"><span class="tl">${sl?"Schlaf":"Ruhepuls"}</span><b class="mono">${sl?`${Math.floor(sl.min/60)}<small> h </small>${String(sl.min%60).padStart(2,"0")}`:`${Math.round(rs.v)}<small> bpm</small>`}</b><span class="tsub">${sl&&rs?`Ruhepuls ${Math.round(rs.v)}`:sl?"letzte Nacht":"Schnitt nachts"}</span></button>`);
+  return `<div class="ttiles">${out.join("")}</div>`;
+}
 function viewKalender(){
-  return rescueHtml()+coachHtml(false)+viewKalender0();
+  return rescueHtml()+viewKalender0();
 }
 function viewKalender0(){
   const m=ui.month, first=new Date(m.getFullYear(),m.getMonth(),1);
@@ -1275,23 +1442,26 @@ function viewKalender0(){
   const acts=state.acts.filter(a=>a.date===sel);
   const p=state.profile;
   const upcoming=[]; for(let i=0;i<21&&upcoming.length<3;i++){const d=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+i);const ss=sessionFor(iso(d)); if(ss) upcoming.push([d,ss]);}
+  const cols=new Set(); if(ui.calFull) for(let i=0;i<42;i++){const x=sessionFor(iso(new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i))); if(x) cols.add(x.c)}
+  // Das Training von heute startet oben, der Knopf muss hier nicht noch einmal stehen
+  const heroStart=nextTrainingDate()===sel||(ui.run&&!ui.run.edit&&ui.run.date===sel);
   return `
   ${heroHtml()}
   ${p.example?`<p class="note" style="margin-top:12px">Das ist ein Beispielprofil (Muskelaufbau, Mo/Mi/Fr, 75 kg). Passe es unter <button class="linkbtn" data-goto="profil">Ziele &amp; Profil</button> an, dann berechnet sich der Plan neu.</p>`:""}
-  <div class="grid2" style="margin-top:12px">
-    <section class="panel">
+  <div class="stack todaypg">
+    ${weekHtml()}
+    ${ui.calFull?`<section class="panel">
       <div class="cal-head">
         <button class="btn ghost" data-mon="-1" aria-label="Voriger Monat">‹</button>
         <h2>${MONTHS[m.getMonth()]} ${m.getFullYear()}</h2>
         <button class="btn ghost" data-mon="1" aria-label="Nächster Monat">›</button>
       </div>
       <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join("")}${cells}</div>
-      <div class="legend">
-        <span><i class="dot c-blue"></i>Ganzkörper</span><span><i class="dot c-red"></i>Oberkörper</span>
-        <span><i class="dot c-yellow"></i>Beine</span><span><i class="dot c-green"></i>Ausdauer</span>
-      </div>
-      <p class="small muted" style="margin:8px 0 0">Die Farben sind wie bei Hantelscheiben (25/20/15/10 kg). Zum Verschieben eine Einheit gedrückt halten und auf einen anderen Tag ziehen. Auf einem Tag mit Training tauschen die beiden.</p>
-    </section>
+      ${cols.size>1?`<div class="legend">${[["blue","Ganzkörper"],["red","Oberkörper"],["yellow","Beine"],["green","Ausdauer"]].filter(([c])=>cols.has(c)).map(([c,n])=>`<span><i class="dot c-${c}"></i>${n}</span>`).join("")}</div>`:""}
+      <p class="small muted" style="margin:8px 0 0">Zum Verschieben eine Einheit gedrückt halten und auf einen anderen Tag ziehen. Auf einem Tag mit Training tauschen die beiden.</p>
+    </section>`:""}
+    ${todayTiles()}
+    ${coachHtml(false)}
     <section class="panel stack">
       <div>
         <div class="muted small">${WD[isoWd(dSel)]}, ${dSel.getDate()}. ${MONTHS[dSel.getMonth()]}${s?` · Woche ${s.week}`:""}</div>
@@ -1307,7 +1477,7 @@ function viewKalender0(){
           <button class="btn ghost" data-undone="${sel}">${ui.delDone===sel?"Wirklich löschen?":"Löschen"}</button>`
         :`<label class="f" style="flex-direction:row;align-items:center;gap:8px" for="rpe">Anstrengung
             <select id="rpe">${[5,6,7,8,9,10].map(v=>`<option${v===8?" selected":""}>${v}</option>`).join("")}</select></label>
-          <button class="btn" data-start="${sel}">${ui.run&&!ui.run.edit&&ui.run.date===sel?"Training fortsetzen":"Training starten"}</button><button class="btn ghost" data-done="${sel}">Nur abhaken</button>
+          ${heroStart?"":`<button class="btn" data-start="${sel}">Training starten</button>`}<button class="btn ghost" data-done="${sel}">Nur abhaken</button>
           <button class="btn ghost" data-cancelday="${sel}">Fällt aus</button>`}
       </div>`:""}
       ${acts.map(a=>`<div class="small"><b>${a.name?esc(a.name):"Wearable-Aktivität"}${s||done?" (zusätzlich)":""}:</b> ${a.dur} min${a.avg?`, Ø ${a.avg} bpm, max ${a.max||"–"} bpm`:""}${a.kcal?`, ${a.kcal} kcal`:""} <span class="muted">(${esc(a.src)})</span></div>`).join("")}
@@ -1347,7 +1517,7 @@ function viewPlan(){
         <li>Zwei kurze Krafteinheiten schützen vor Verletzungen und verbessern die Laufökonomie.</li>`
         :`<li>Jeder Muskel wird etwa zweimal pro Woche trainiert. Das bringt bei gleichem Volumen mehr als einmal pro Woche.</li>
         <li>Wochenvolumen: grob 10–20 harte Sätze pro Muskelgruppe für Muskelaufbau. Einsteiger beginnen am unteren Ende.</li>
-        <li>RIR heißt „Wiederholungen in Reserve“: Bei RIR 2 hörst du auf, wenn noch zwei saubere Wiederholungen gingen.</li>
+        <li>RIR heisst „Wiederholungen in Reserve“: Bei RIR 2 hörst du auf, wenn noch zwei saubere Wiederholungen gingen.</li>
         <li>Muskelaufbau funktioniert in einem breiten Wiederholungsbereich (etwa 6–30), solange die Sätze nah ans Muskelversagen gehen.</li>`}
         ${p.goal==="fett"?`<li>Fettabbau kommt vor allem aus einem Kaloriendefizit von etwa 300–500 kcal pro Tag. Das Krafttraining hält dabei die Muskulatur.</li>`:""}
         <li><b>Steigerung:</b> Schaffst du in allen Sätzen das obere Ende des Wiederholungsbereichs mit der angegebenen Reserve, erhöhst du das Gewicht beim nächsten Mal um 2,5–5 %.</li>
@@ -1518,14 +1688,14 @@ function viewWear(){
     <section class="panel stack">
       <h2>Aktivität importieren</h2>
       <p class="small muted" style="margin:0">Exportiere eine Einheit als TCX- oder GPX-Datei (Garmin Connect, Strava, Polar Flow, Wahoo, Suunto) und lade sie hier hoch. Die App wertet Dauer, Puls und Zeit in den Zonen aus und trägt sie in den Kalender ein.</p>
-      <div><input type="file" id="actfile" accept=".tcx,.gpx,application/xml,text/xml" aria-label="TCX- oder GPX-Datei wählen"></div>
+      <div><label class="btn ghost" for="actfile" style="display:inline-block">Datei wählen</label><input type="file" id="actfile" hidden accept=".tcx,.gpx,application/xml,text/xml" aria-label="TCX- oder GPX-Datei wählen"></div>
       <div id="actmsg" class="small"></div>
       ${state.acts.length?`<div class="tablewrap"><table><thead><tr><th>Datum</th><th>Dauer</th><th>Ø / max</th><th>Zonen</th><th>Quelle</th></tr></thead><tbody>
         ${state.acts.slice().reverse().map(a=>`<tr><td class="mono">${a.date}</td><td class="mono">${a.dur} min</td><td class="mono">${a.avg||"–"} / ${a.max||"–"}</td>
         <td style="min-width:120px">${a.zones?`<div class="zonebar">${a.zones.map((v,i)=>`<span style="width:${v}%;background:${ZCOL[i]}"></span>`).join("")}</div>`:"–"}</td><td>${esc(a.src)}</td></tr>`).join("")}
       </tbody></table></div>`:""}
     </section>
-    <section class="panel stack">
+    ${NATIVE?"":`<section class="panel stack">
       <h2>Was eine native App zusätzlich braucht</h2>
       <div class="tablewrap"><table><thead><tr><th>Quelle</th><th>Web-App</th><th>Native App / Server</th></tr></thead><tbody>
         <tr><td>Apple Health / Apple Watch</td><td>Nur Datei-Export</td><td>HealthKit, nur in einer iOS-App</td></tr>
@@ -1534,7 +1704,7 @@ function viewWear(){
         <tr><td>Fitbit, Polar, Strava, Oura, Whoop</td><td>TCX/GPX-Import</td><td>OAuth-Web-APIs mit eigenem Server</td></tr>
         <tr><td>Bluetooth-Brustgurt</td><td>Live per Web Bluetooth (Chrome/Edge)</td><td>Überall, auch iPhone</td></tr>
       </tbody></table></div>
-    </section>
+    </section>`}
   </div>`;
 }
 function zoneOf(hr,Z){let i=Z.z.findIndex(z=>hr>=z.lo&&hr<=z.hi); if(i<0) i=hr<Z.z[0].lo?-1:4; return i<0?"Unter Zone 1":`${Z.z[i].n} · ${Z.z[i].d}`}
@@ -1551,7 +1721,7 @@ function viewProfil(){
       <label class="f" for="bar">Langhantelstange<select id="bar">${[[20,"20 kg (Standard)"],[15,"15 kg (Damenstange)"],[10,"10 kg (Technikstange)"]].map(([v,t])=>`<option value="${v}"${(p.bar||20)===v?" selected":""}>${t}</option>`).join("")}</select></label>
       <label class="f" for="weight">Körpergewicht (kg)<input id="weight" type="number" min="35" max="250" step="0.5" value="${p.weight}"></label>
       <label class="f" for="sex">Geschlecht (für Kalorienbedarf)<select id="sex"><option value="m"${p.sex==="m"?" selected":""}>männlich</option><option value="w"${p.sex==="w"?" selected":""}>weiblich</option></select></label>
-      <label class="f" for="height">Größe (cm)<input id="height" type="number" min="120" max="230" value="${p.height}"></label>
+      <label class="f" for="height">Grösse (cm)<input id="height" type="number" min="120" max="230" value="${p.height}"></label>
       <label class="f" for="age">Alter<input id="age" type="number" min="14" max="100" value="${p.age}"></label>
       <label class="f" for="restHr">Ruhepuls (bpm)<input id="restHr" type="number" min="30" max="110" value="${p.restHr}"></label>
       <label class="f" for="start">Planbeginn<input id="start" type="date" value="${p.start}"></label>
@@ -1674,7 +1844,7 @@ function repeatSource(it,date,logged){
   const l=lastSets(it.id,date); if(!l) return null;
   const arr=work(l[1].sets[it.id]); return arr[Math.min(wl.length,arr.length-1)];
 }
-const MUS_N={brust:"Brust",ruecken:"Rücken",schultern:"Schultern",bizeps:"Bizeps",trizeps:"Trizeps",quads:"Quadrizeps",beinbeuger:"Beinbeuger",gesaess:"Gesäß",waden:"Waden",rumpf:"Rumpf",unterarme:"Unterarme"};
+const MUS_N={brust:"Brust",ruecken:"Rücken",schultern:"Schultern",bizeps:"Bizeps",trizeps:"Trizeps",quads:"Quadrizeps",beinbeuger:"Beinbeuger",gesaess:"Gesäss",waden:"Waden",rumpf:"Rumpf",unterarme:"Unterarme"};
 const MUS={squat:[["quads","gesaess"],["rumpf"]],goblet:[["quads","gesaess"],[]],splitsquat:[["quads","gesaess"],[]],lunge:[["quads","gesaess"],[]],
   bench:[["brust"],["trizeps","schultern"]],dbbench:[["brust"],["trizeps","schultern"]],pushup:[["brust"],["trizeps","schultern","rumpf"]],
   row:[["ruecken"],["bizeps"]],dbrow:[["ruecken"],["bizeps"]],invrow:[["ruecken"],["bizeps"]],latpull:[["ruecken"],["bizeps"]],pullup:[["ruecken"],["bizeps"]],
@@ -1802,7 +1972,7 @@ function coachSwap(from,to){
 function coachHtml(onlyFood){
   const c=C(); if(!c.on) return "";
   if(!onlyFood) setTimeout(()=>aiRefresh(false),0);
-  const all=coachList(), food=/^(yday|today|prot|kcal|weigh):/, r=c.ai!==false&&c.aiRes, list=(onlyFood?all.filter(t=>food.test(t.id)):all).slice(0,onlyFood?2:5);
+  const all=coachList(), food=/^(yday|today|prot|kcal|weigh):/, r=c.ai!==false&&c.aiRes, found=(onlyFood?all.filter(t=>food.test(t.id)):all).slice(0,onlyFood?2:5), list=ui.tipsAll?found:found.slice(0,1), more=found.length-list.length;
   if(onlyFood&&!list.length) return "";
   const useAi=c.ai!==false&&aiAvail();
   const stand=r?new Date(r.at):null;
@@ -1813,6 +1983,7 @@ function coachHtml(onlyFood){
     ${list.length?list.map(t=>`<div class="coachtip"><b>${esc(t.t)}</b><div class="small">${esc(t.x)}</div>
       <div class="row" style="gap:6px">${t.a?`<button class="btn small" data-coachdo="${esc(t.id)}">${esc(t.a.l)}</button>`:""}<button class="btn ghost small" data-coachhide="${esc(t.id)}">Ausblenden</button></div></div>`).join("")
       :(r||aiBusy?"":`<div class="small">Alles im grünen Bereich: Deine Werte entwickeln sich wie geplant. Ich melde mich, sobald etwas auffällt.</div>`)}
+    ${more>0||(ui.tipsAll&&found.length>1)?`<button class="linkbtn small" data-tipsall="1" style="align-self:flex-start">${ui.tipsAll?"Weniger anzeigen":`${more} ${more===1?"weiterer Hinweis":"weitere Hinweise"}`}</button>`:""}
     ${c.msg?`<div class="small" style="color:var(--green)">✓ ${esc(c.msg)}</div>`:""}
     ${onlyFood?"":`<div><button class="chatbtn" data-chat="toggle" aria-expanded="${!!ui.chat}"><span aria-hidden="true">💬</span>Trainer fragen<span class="ar" aria-hidden="true">›</span></button>${ui.chat?`<div class="chatwrap">${chatHtml()}</div>`:""}</div>`}
     ${onlyFood?"":`<div class="small muted">${useAi?`<button class="linkbtn" data-coach="airefresh" ${aiBusy?"disabled":""}>Neu einschätzen</button>`:(c.ai!==false?`Feste Trainer-Regeln aktiv. ${NATIVE&&NATIVE.aiAsk?`Für die KI-Einschätzung im Profil einen API-Schlüssel eintragen.`:""}`:"Feste Trainer-Regeln aktiv.")}${aiErr?` <span style="color:var(--red)">${esc(aiErr)}</span>`:""}</div>`}
@@ -1825,7 +1996,7 @@ function coachSettingsHtml(){
     <div class="small">Der Trainer prüft nach jedem Training deine Werte und meldet sich im Kalender: Gewicht senken, wenn die Wiederholungen nicht reichen, grössere Sprünge, wenn es zu leicht ist, eine andere Übung bei Stillstand, eine leichtere Woche bei Übermüdung, und Hinweise, wenn Trainings ausfallen. Bei der Ernährung erinnert er an fehlende Einträge, achtet aufs Protein und passt die Kalorien an deinen Gewichtsverlauf an. Nichts ändert sich ohne dein „Übernehmen“.</div>
     <label class="checkline" style="margin:0"><input type="checkbox" data-coachai="1" ${c.ai!==false?"checked":""} ${c.on?"":"disabled"}> KI-Einschätzung (Claude)</label>
     <div class="small muted">Die KI bekommt bei jeder neuen Eintragung alle deine Daten ohne Namen: Trainings mit den Messwerten der Uhr (gezählte Wiederholungen, Tempo, Puls, Pausen), Schlaf, HRV, Ruhepuls, andere Sportarten, Gewicht, Ernährung und was du ihr im Chat erzählt hast, und schreibt eine Einschätzung mit Vorschlägen. Die festen Regeln laufen immer mit, auch ohne Internet.</div>
-    ${NATIVE&&NATIVE.aiAsk?`<label class="small">Anthropic API-Schlüssel (nur auf diesem Handy gespeichert)<input type="password" id="aikey" autocomplete="off" placeholder="sk-ant-…" value="${esc(aiKey())}"></label>
+    ${NATIVE&&NATIVE.aiAsk?`<label class="f">Anthropic API-Schlüssel (nur auf diesem Handy gespeichert)<input type="password" id="aikey" autocomplete="off" placeholder="sk-ant-…" value="${esc(aiKey())}"></label>
     <div class="small muted">In der Handy-App läuft die KI über deinen eigenen Schlüssel von console.anthropic.com. Eine Einschätzung kostet ungefähr 2–5 Rappen.</div>`:""}
     ${(c.mem||[]).length?`<div class="small"><b>Das merkt sich der Trainer</b><div>${c.mem.map((m,i)=>`<span class="memchip" title="seit ${parseIso(m.d).getDate()}.${parseIso(m.d).getMonth()+1}.">${esc(m.t)}<button data-memdel="${i}" aria-label="${esc(m.t)} vergessen">✕</button></span>`).join("")}</div></div>`:""}
     <div class="small">Trainingsblock ${blockOf().n} seit ${parseIso(blockOf().start).getDate()}.${parseIso(blockOf().start).getMonth()+1}. (${blockWeeks()} Wochen)${blockOf().title?`: ${esc(blockOf().title)}, Hauptübungen ${esc(blockOf().main)}, Ergänzungen ${esc(blockOf().acc)} Wdh`:""} · <button class="linkbtn" data-blockdo="plan">Neuen Block planen</button></div>
@@ -1890,7 +2061,7 @@ const AI_SYS=`Du bist der persönliche Trainer in der Fitness-App 4Peak. Du beko
 Daten der Uhr pro Satz: von der Uhr gezählte Wiederholungen, Tempo in s/Wdh, wie viel langsamer die letzten Wiederholungen waren (ab etwa 20 % war der Satz nah am Muskelversagen), Puls am Satzende und die tatsächliche Pause davor. Nutze sie, um die echte Anstrengung, zu kurze Pausen oder Ermüdung über die Sätze zu erkennen. Beziehe auch Schlaf, HRV, Ruhepuls, andere Sportarten, Wochensätze pro Muskel, den Trainingsblock und die trainer_notizen (z. B. Schmerzen) in deine Planung ein.
 Schau sie dir an wie ein guter Personal Trainer: Was läuft gut, wo hakt es, was sollte als Nächstes passieren? Begründe mit den Zahlen aus den Daten und halte dich an anerkannte Trainingspraxis (Doppelprogression, 10–20 Sätze pro Muskel und Woche, Deload bei Übermüdung, 1,6–2,2 g Protein pro kg). Erfinde keine Werte, die nicht in den Daten stehen. Fehlen Daten, sag das.
 Fehlende Ernährungseinträge von gestern und heute meldet die App selbst; wiederhole sie nicht.
-Schreib auf Deutsch (Schweiz, ohne ß), per du, kurz und konkret.
+Schreib auf Deutsch (Schweiz, ohne ss), per du, kurz und konkret.
 Antworte nur mit einem JSON-Objekt, ohne Text davor oder danach:
 {"summary":"2–3 Sätze Gesamteinschätzung","tips":[{"t":"kurzer Titel","x":"1–3 Sätze Begründung mit Zahlen","a":AKTION oder null}]}
 Höchstens 4 Tipps, das Wichtigste zuerst. AKTION ist genau eine von:
@@ -1990,7 +2161,7 @@ const CHAT_SYS=`Du bist der persönliche Trainer in der Fitness-App 4Peak und ch
 Antworte wie ein guter Personal Trainer: konkret, mit Bezug auf ihre Zahlen, nach anerkannter Trainingspraxis.
 Daten der Uhr pro Satz: von der Uhr gezählte Wiederholungen, Tempo in s/Wdh, wie viel langsamer die letzten Wiederholungen waren (ab etwa 20 % war der Satz nah am Muskelversagen), Puls am Satzende und die tatsächliche Pause davor. Nutze sie, um die echte Anstrengung, zu kurze Pausen oder Ermüdung über die Sätze zu erkennen. Beziehe auch Schlaf, HRV, Ruhepuls, andere Sportarten, Wochensätze pro Muskel, den Trainingsblock und die trainer_notizen (z. B. Schmerzen) in deine Planung ein.
 Erzählt die Person etwas, das du dir für später merken solltest (Schmerzen, Verletzung, Vorlieben, Zeitmangel, Ziele, Material), gib zusätzlich {"type":"note","text":"kurz, max. 100 Zeichen"} zurück; die App merkt es sich automatisch. Ist eine Notiz erledigt (z. B. Knie wieder gut), gib {"type":"unnote","text":"<Notiz wie in trainer_notizen ohne Datum>"} zurück. Bei Schmerzen: Übung weglassen oder ersetzen, nichts durchdrücken, bei starken, anhaltenden oder ausstrahlenden Schmerzen zum Arzt oder zur Physiotherapie. Keine Diagnosen.
-Deutsch (Schweiz, ohne ß), per du, kurz: höchstens 5 Sätze.
+Deutsch (Schweiz, ohne ss), per du, kurz: höchstens 5 Sätze.
 Antworte nur mit einem JSON-Objekt: {"text":"deine Antwort","actions":[AKTION, …]} mit höchstens 4 Aktionen, nur wenn sie zur Frage passen, sonst [].
 AKTION ist genau eine von:
 {"type":"weight","ex":"<übungs-id>","kg":<Zahl>} Gewicht fürs nächste Mal
@@ -2071,7 +2242,7 @@ function readyRule(o){
   const mode=s<=-1.5?"light":s>=1.5?"hard":"normal";
   return {mode,text:mode==="light"?`Heute lieber leichter: ${why.join(", ")}. Ein Satz weniger bei den grossen Übungen und 3 Wiederholungen Reserve bringen trotzdem Fortschritt.`:mode==="hard"?"Du bist gut erholt. Wenn es sich gut anfühlt, darfst du heute bei den Hauptübungen einen Satz mehr machen.":`Alles im normalen Bereich${why.length?` (${why.join(", ")})`:""}. Trainier wie geplant.`};
 }
-const READY_SYS=`Du bist der persönliche Trainer in der App 4Peak. Vor dem heutigen Training bekommst du Erholungsdaten (Schlaf, HRV, Ruhepuls, jeweils mit 7-Tage-Schnitt), wie sich die Person fühlt (1–5), das letzte Training und das heutige Training. Entscheide, ob heute leichter (light: 1 Satz weniger bei Übungen mit 3 oder mehr Sätzen, mehr Reserve), wie geplant (normal) oder härter (hard: 1 Satz mehr bei Hauptübungen) trainiert werden soll. Sei zurückhaltend mit "hard". Deutsch (Schweiz, ohne ß), per du, 1–2 Sätze, mit den Zahlen.
+const READY_SYS=`Du bist der persönliche Trainer in der App 4Peak. Vor dem heutigen Training bekommst du Erholungsdaten (Schlaf, HRV, Ruhepuls, jeweils mit 7-Tage-Schnitt), wie sich die Person fühlt (1–5), das letzte Training und das heutige Training. Entscheide, ob heute leichter (light: 1 Satz weniger bei Übungen mit 3 oder mehr Sätzen, mehr Reserve), wie geplant (normal) oder härter (hard: 1 Satz mehr bei Hauptübungen) trainiert werden soll. Sei zurückhaltend mit "hard". Deutsch (Schweiz, ohne ss), per du, 1–2 Sätze, mit den Zahlen.
 Antworte nur mit JSON: {"mode":"light"|"normal"|"hard","text":"…"}`;
 async function readyAsk(){
   const c=C(), o=readyData(), u=upcoming(); if(!u) return;
@@ -2125,7 +2296,7 @@ function blockRule(){
   return {title:m==="4–6"||m==="2–4"||m==="3–5"?"Kraftblock":m==="8–12"||m==="10–15"?"Volumenblock":"Aufbaublock",why:`Neue Wiederholungsbereiche geben einen frischen Reiz: Hauptübungen ${m}, Ergänzungen ${a}.${swaps.length?" Übungen ohne Fortschritt im letzten Block werden getauscht.":""}`,main:m,acc:a,swaps};
 }
 const BLOCK_SYS=`Du bist der persönliche Trainer in der App 4Peak und planst den nächsten Trainingsblock (6–8 Wochen). Du bekommst die Daten der Person (Profil, Verlauf pro Übung im letzten Block, mögliche Tauschübungen, aktueller Block mit Wiederholungsbereichen).
-Wähle nach anerkannter Periodisierung neue Wiederholungsbereiche für Haupt- und Ergänzungsübungen (passend zum Ziel) und tausche höchstens 4 Übungen, vor allem solche ohne Fortschritt. Begründe kurz mit den Zahlen. Deutsch (Schweiz, ohne ß), per du.
+Wähle nach anerkannter Periodisierung neue Wiederholungsbereiche für Haupt- und Ergänzungsübungen (passend zum Ziel) und tausche höchstens 4 Übungen, vor allem solche ohne Fortschritt. Begründe kurz mit den Zahlen. Deutsch (Schweiz, ohne ss), per du.
 Antworte nur mit JSON: {"title":"kurzer Name des Blocks","why":"2–3 Sätze","main":"z.B. 4–6","acc":"z.B. 8–12","swaps":[{"from":"<id im Plan>","to":"<id aus moegliche_tauschuebungen>"}]}`;
 async function blockPlan(){
   const c=C(); ui.blockProp={...blockRule(),src:"regel"}; ui.blockBusy=c.on&&c.ai!==false&&aiAvail(); render();
@@ -2201,9 +2372,9 @@ const MUS_FOCUS={
     src:["Maeo et al., 2021","https://pubmed.ncbi.nlm.nih.gov/33009197/"],
     parts:[{n:"Über die Hüfte",d:"Hüfte beugen und strecken",ids:["rdl","dbrdl","slrdl","sldl","goodmorning","kbswing"]},
       {n:"Über das Knie",d:"Knie beugen",ids:["seatedcurl","legcurl","nordic"]}]},
-  gesaess:{note:"Der grosse Gesäßmuskel streckt die Hüfte, der mittlere an der Seite hält das Becken stabil.",
-    parts:[{n:"Grosser Gesäßmuskel",d:"Hüfte strecken",ids:["hipthrust","glutebridge","cablekick","pullthrough","kbswing","sumo","stepup"]},
-      {n:"Seitlicher Gesäßmuskel",d:"Bein seitlich weg",ids:["hipabd","clamshell"]}]},
+  gesaess:{note:"Der grosse Gesässmuskel streckt die Hüfte, der mittlere an der Seite hält das Becken stabil.",
+    parts:[{n:"Grosser Gesässmuskel",d:"Hüfte strecken",ids:["hipthrust","glutebridge","cablekick","pullthrough","kbswing","sumo","stepup"]},
+      {n:"Seitlicher Gesässmuskel",d:"Bein seitlich weg",ids:["hipabd","clamshell"]}]},
   waden:{note:"Mit gestrecktem Knie arbeitet vor allem der Zwillingswadenmuskel, mit gebeugtem Knie der Schollenmuskel darunter.",
     parts:[{n:"Wade, Knie gestreckt",d:"stehend oder an der Beinpresse",ids:["calf","rotarycalf","legpresscalf"]},
       {n:"Wade, Knie gebeugt",d:"sitzend",ids:["seatedcalf"]},
@@ -2234,7 +2405,7 @@ function bodyMapHtml(sel,load,attr){
     +R("ruecken",`M${o},40 L${o-18},46 L${o-25},58 Q${o-24},86 ${o-15},112 L${o},120 L${o+15},112 Q${o+24},86 ${o+25},58 L${o+18},46 Z`,"Rücken")
     +R("trizeps",both(s=>E(o+s*37,80,6.5,14,s*-8)),"Trizeps")
     +R("unterarme",both(s=>E(o+s*41,111,5.5,15,s*-6)),"Unterarme")
-    +R("gesaess",both(s=>E(o+s*11,134,11,11)),"Gesäß")
+    +R("gesaess",both(s=>E(o+s*11,134,11,11)),"Gesäss")
     +R("beinbeuger",both(s=>`M${o+s*3},148 Q${o+s*21},144 ${o+s*22},158 Q${o+s*21},186 ${o+s*16},198 Q${o+s*10},201 ${o+s*6},196 Q${o+s*2},172 ${o+s*3},148 Z`),"Beinbeuger")
     +R("waden",both(s=>E(o+s*12,232,7.5,18,s*-3)),"Waden")
     +`<g class="mline"><path d="M${o},44 L${o},118"/></g>`;
@@ -2283,7 +2454,7 @@ function editCardHtml(k){
         <button class="icon" data-pe="down" data-k="${k}" data-i="${i}" aria-label="Nach unten" ${i===s.items.length-1?"disabled":""}>↓</button>
         <button class="icon" data-pe="del" data-k="${k}" data-i="${i}" aria-label="Entfernen">✕</button>
       </div>
-      ${it.role!=="cardio"&&s.items[i+1]&&s.items[i+1].role!=="cardio"&&!(i>0&&s.items[i-1].ss)?`<button class="linkbtn sslink" data-pe="ss" data-k="${k}" data-i="${i}" aria-pressed="${!!it.ss}">${it.ss?"⛓ Supersatz mit nächster · aufheben":"⛓ Supersatz mit nächster"}</button>`:""}</li>`).join("")}</ul>
+      ${it.ss&&it.role!=="cardio"&&s.items[i+1]&&s.items[i+1].role!=="cardio"&&!(i>0&&s.items[i-1].ss)?`<button class="linkbtn sslink" data-pe="ss" data-k="${k}" data-i="${i}" aria-pressed="${!!it.ss}">${it.ss?"⛓ Supersatz mit nächster · aufheben":"⛓ Supersatz mit nächster"}</button>`:""}</li>`).join("")}</ul>
     ${ui.pick===k?pickerHtml(k,s):`<button class="btn ghost" data-pe="pick" data-k="${k}">+ Übung hinzufügen</button>`}
     ${custom?`<p class="small muted" style="margin:0">Von dir angepasst. Änderungen an Ziel oder Erfahrung wirken hier erst nach „Automatisch“.</p>`:""}
   </div>`;
@@ -2341,7 +2512,7 @@ const CAT_N={kreatin:"Kreatin",protein:"Protein",koffein:"Koffein",betaalanin:"B
 const CAT_SUPP={eaa:"bcaa",kreatin:"kreatin",protein:"protein",koffein:"koffein",betaalanin:"betaalanin",vitd:"vitd",omega3:"omega3"};
 function allProducts(){return PRODUCTS.concat((state.customProducts||[]).map(x=>({...x,custom:true})))}
 const prodById=id=>allProducts().find(x=>x.id===id);
-const norm=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const norm=t=>String(t).toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 function matchProducts(q){
   const words=norm(q).split(" ").filter(w=>w.length>1); if(!words.length) return [];
   return allProducts().map(pr=>{const hay=norm(pr.brand+" "+pr.name+" "+CAT_N[pr.cat]+" "+(pr.alias||""));
@@ -2447,7 +2618,7 @@ function recs(){
   else add("kreatin","nein",["Dein Plan enthält kein Krafttraining."]);
   // Protein
   if(fs.n>=3){const gap=T.prot-fs.prot, pr=pickProduct("protein"), serv=pr?Math.ceil(gap/pr.amount):0;
-    if(gap>20) add("protein","emp",[`Du kommst laut Ernährungstagebuch im Schnitt auf ${fs.prot} g Protein pro Tag, dein Ziel sind ${T.prot} g. Es fehlen etwa ${gap} g.`],pr?`${pr.brand} ${pr.name}: ${serv} Portion${serv>1?"en":""} (${esc(pr.serving)}) pro Tag schließen die Lücke.`:"");
+    if(gap>20) add("protein","emp",[`Du kommst laut Ernährungstagebuch im Schnitt auf ${fs.prot} g Protein pro Tag, dein Ziel sind ${T.prot} g. Es fehlen etwa ${gap} g.`],pr?`${pr.brand} ${pr.name}: ${serv} Portion${serv>1?"en":""} (${esc(pr.serving)}) pro Tag schliessen die Lücke.`:"");
     else if(gap>0) add("protein","opt",[`Im Schnitt ${fs.prot} g von ${T.prot} g. Die kleine Lücke schaffst du auch mit Quark, Skyr oder Eiern.`]);
     else add("protein","nein",[`Du erreichst dein Ziel von ${T.prot} g schon mit dem Essen (im Schnitt ${fs.prot} g).`]);
   } else add("protein","opt",[`Dein Ziel sind ${T.prot} g pro Tag. Trage an mindestens 3 Tagen dein Essen ein, dann rechnet die App aus, ob du Pulver brauchst.`]);
@@ -2467,7 +2638,7 @@ function recs(){
   else add("vitd",winter?"opt":"nein",[winter?"Von Oktober bis März bildet die Haut in der Schweiz kaum Vitamin D. Lass zuerst den Blutwert messen, bevor du hochdosiert nimmst.":"Im Sommer reicht meist die Sonne. Bei Zweifeln den Blutwert messen lassen."]);
   // Omega-3
   if(q.fish==="selten"||q.diet==="vegan") add("omega3","opt",[q.diet==="vegan"?"Ohne Fisch fehlen EPA und DHA. Für Veganer gibt es Algenöl.":"Du isst selten fetten Fisch. Für die Gesundheit sinnvoll, für die Leistung kaum belegt."]);
-  else add("omega3","nein",["Du isst regelmäßig Fisch."]);
+  else add("omega3","nein",["Du isst regelmässig Fisch."]);
   add("bcaa","nein",["Bei ausreichend Protein kein Zusatznutzen."]);
   add("testo","nein",["Keine Wirkung belegt, oft verunreinigt."]);
   const notes=[];
@@ -2482,7 +2653,7 @@ function recHtml(){
   const sel=(id,label,opts)=>`<label class="f" for="${id}">${label}<select id="${id}" data-sq="${id.slice(3)}">${opts.map(([v,t])=>`<option value="${v}"${String(q[id.slice(3)])===String(v)?" selected":""}>${t}</option>`).join("")}</select></label>`;
   const group=(lvl,title)=>{const l=R.filter(r=>r.level===lvl); if(!l.length) return ""; return `<div class="stack" style="gap:8px"><h3>${title}</h3>${l.map(r=>{
     const pr=lvl!=="nein"&&r.id!=="nitrat"?pickProduct(CAT_SUPP[r.id]?r.id:"")||null:null;
-    return `<div class="rec rec-${lvl}"><b>${esc(name(r.id))}</b> <span class="grade g-${SUPPS.find(s=>s.id===r.id).g}">${SUPPS.find(s=>s.id===r.id).g}</span>
+    return `<div class="rec rec-${lvl}"><b>${esc(name(r.id))}</b> <span class="grade g-${SUPPS.find(s=>s.id===r.id).g}">Evidenz ${SUPPS.find(s=>s.id===r.id).g}</span>
       <div class="small">${r.why.map(esc).join(" ")}</div>
       ${r.extra?`<div class="small"><b>${esc(r.extra)}</b></div>`:pr&&r.id!=="protein"?`<div class="small muted">Passendes Produkt: ${esc(pr.brand)} ${esc(pr.name)}, ${esc(pr.serving)}</div>`:""}</div>`}).join("")}</div>`};
   return `<section class="panel stack">
@@ -2530,18 +2701,18 @@ function tick(){
   if(!r){clearInterval(timerInt);timerInt=null;return}
   const d=document.getElementById("rt-dur"); if(d) d.textContent=durTxt((Date.now()-r.t0)/1000);
   // Stoppuhr für Halteübungen: Ton beim Erreichen des Ziels
-  const H=ui.hold; if(H){const sec=Math.floor((Date.now()-H.t0)/1000), ht=document.getElementById("hold-t"); if(ht) ht.textContent=sec; if(sec>=H.goal&&!H.buzzed){H.buzzed=true; beep()}}
+  const H=ui.hold; if(H){const sec=Math.floor((Date.now()-H.t0)/1000), ht=document.getElementById("hold-t"); if(ht) ht.textContent=sec; const dh=document.getElementById("dk-hold"); if(dh) dh.textContent=sec; if(sec>=H.goal&&!H.buzzed){H.buzzed=true; beep()}}
   const wt=document.getElementById("wu-time"), wl=r.warm&&!r.warm.done?wuLeft(r):null;
-  if(wt&&r.warm) wt.textContent=durTxt(wl!=null?wl:wuSec(r));
+  if(r.warm){const t=durTxt(wl!=null?wl:wuSec(r)), dw=document.getElementById("dk-wu"); if(wt) wt.textContent=t; if(dw) dw.textContent=t}
   // Aufwärm-Timer abgelaufen: Ton und Vibration, einmal
   if(wl===0&&r.warm.start&&!r.warm.alerted){r.warm.alerted=true; beep(); setTimeout(beep,450); try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){} if(wt) wt.classList.add("up")}
   if(!r.restUntil) return;
   const left=Math.max(0,Math.ceil((r.restUntil-Date.now())/1000)), el=document.getElementById("timer");
-  if(el) el.textContent=durTxt(left);
+  if(el) el.textContent=durTxt(left); const db=document.getElementById("dk-bar"); if(db) db.style.width=restPct(r)+"%";
   if(left===0){r.restUntil=null; beep(); if(ui.tab==="training") keepScroll(render)}
 }
 function keepScroll(fn){const y=window.scrollY; fn(); window.scrollTo(0,y)}
-function startRest(sec){ui.run.restUntil=Date.now()+sec*1000; if(!timerInt) timerInt=setInterval(tick,250)}
+function startRest(sec){ui.run.restUntil=Date.now()+sec*1000; ui.run.restTotal=sec*1000; if(!timerInt) timerInt=setInterval(tick,250)}
 /* Nächster offener Trainingstag ab heute und welche Einheit dort liegt */
 function upcoming(){
   for(let i=0;i<28;i++){const k=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+i)), s=sessionFor(k); if(s&&!state.done[k]) return {date:k,s}}
@@ -2570,7 +2741,7 @@ function viewTraining(){
     <div class="tiles">${tile("Sätze",S.sets)}${tile("Volumen",fmt(S.vol)+" kg")}${tile("Dauer",S.min+" min")}${tile("Bestleistungen",S.prs.length)}</div>
     ${S.prs.length?`<div><h3>Neue Bestleistungen</h3><ul class="small" style="margin:6px 0 0;padding-left:20px">${S.prs.map(p=>`<li>${esc(EX[p.id].n)}: ${fmt(p.w,1)} kg × ${p.r} (geschätztes 1RM ${fmt(p.e,1)} kg)</li>`).join("")}</ul></div>`:""}
     ${S.badges.length?`<div class="row">${S.badges.map(b=>`<span class="badge">${esc(b)}</span>`).join("")}</div>`:""}
-    <div class="row"><button class="btn" data-goto="fortschritt">Zum Fortschritt</button><button class="btn ghost" data-closesum="1">Schließen</button></div>
+    <div class="row"><button class="btn" data-goto="fortschritt">Zum Fortschritt</button><button class="btn ghost" data-closesum="1">Schliessen</button></div>
   </section>`}
   const r=ui.run;
   if(!r){
@@ -2581,8 +2752,8 @@ function viewTraining(){
       <div class="muted small">${WD[isoWd(dd)]}, ${dd.getDate()}. ${MONTHS[dd.getMonth()]} · ca. ${Math.round((est+10)/5)*5} min</div>
       <h2>${esc(s.name)}</h2>${sessionHtml(s)}
       <p class="small muted" style="margin:0">Der Trainingsmodus führt dich Satz für Satz durch die Einheit, schlägt Gewichte vor und startet nach jedem Satz den Pausentimer.</p>
-      <div class="row"><button class="btn" data-start="${d}">Training starten</button>${spotifyLink(s.c==="green")}</div>
-    </section>`;
+      <div>${spotifyLink(s.c==="green")}</div>
+    </section><div class="startdock"><button class="btn big" data-start="${d}">Training starten</button></div>`;
   }
   const s=runSession(r); runInit(r,s);
   const L=runLogs(r), all=Object.values(L).flat(), wk=all.filter(x=>x.t!=="w"&&x.min==null);
@@ -2590,34 +2761,69 @@ function viewTraining(){
   const del=r.del||{}, gone=s.items.map((x,i)=>i).filter(i=>del[i]);
   const total=s.items.reduce((a,x,i)=>a+(x.role==="cardio"||del[i]?0:r.rows[i].sets.filter(y=>y.t!=="w").length),0);
   const allDone=s.items.every((x,i)=>del[i]||r.rows[i].sets.length&&r.rows[i].sets.every(y=>y.done));
+  const cur=r.edit?-1:curEx(r,s), pct=total?Math.min(100,wk.length/total*100):0;
   return `<div class="runhead">
-      ${r.edit?`<div><span>Bearbeiten</span><b>${parseIso(r.date).getDate()}.${parseIso(r.date).getMonth()+1}.</b></div>`:`<div><span>Dauer</span><b class="mono" id="rt-dur">${durTxt((Date.now()-r.t0)/1000)}</b></div>`}
-      <div><span>Volumen</span><b class="mono">${fmt(vol)} kg</b></div>
-      <div><span>Sätze</span><b class="mono">${wk.length}/${total}</b></div>
+      ${r.edit?`<div><span>Bearbeiten</span><b>${parseIso(r.date).getDate()}.${parseIso(r.date).getMonth()+1}.</b></div>`:`<button class="runmin" data-runmin="1" aria-label="Zurück zu Heute, das Training läuft weiter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button><div><span>Dauer</span><b class="mono" id="rt-dur">${durTxt((Date.now()-r.t0)/1000)}</b></div>`}
+      <div><span>Sätze</span><b class="mono">${wk.length}<small>/${total}</small></b></div>
+      <div><span>Volumen</span><b class="mono">${fmt(vol)}<small> kg</small></b></div>
       ${!r.edit&&(hrOn||liveHr)?`<div><span>Puls</span><b class="mono" id="rt-hr">♥ ${liveHr||"–"}</b></div>`:""}
-      ${r.edit?`<button class="btn" data-editsave="1" style="margin-left:auto">Speichern</button>`:`<button class="btn" data-finish="1">Beenden</button>`}
+      ${r.edit?`<button class="btn" data-editsave="1" style="margin-left:auto">Speichern</button>`:`<button class="btn ghost" data-finish="1">Beenden</button>`}
+      <i class="runprog" style="width:${pct}%"></i>
     </div>
-    ${r.restUntil?`<div class="restbar" role="status"><span>Pause</span><b class="mono" id="timer">${durTxt((r.restUntil-Date.now())/1000)}</b>
-      <button class="chip" data-rest="30">+30 s</button><button class="chip" data-rest="skip">Überspringen</button></div>`:""}
-    <div class="row runsub"><span class="muted small">${esc(s.name)} · ${parseIso(r.date).getDate()}.${parseIso(r.date).getMonth()+1}.${r.watch?` · <span style="color:var(--accent)">⌚ läuft auch auf der Uhr</span>`:""}</span>
-      ${r.edit?"":`<span class="row" style="gap:6px;margin-left:auto">${!hrOn&&HAS_BT()?`<button class="chip" id="btconnect">♥ Gurt verbinden</button>`:""}${musicHtml(s)}</span>`}</div>
+    <div class="row runsub"><span class="muted small">${esc(s.name)}${r.watch?` · <span style="color:var(--accent)">läuft auch auf der Uhr</span>`:""}</span>
+      ${r.edit?"":`<span class="row" style="gap:6px;margin-left:auto">${!hrOn&&HAS_BT()?`<button class="chip" id="btconnect">♥ Gurt</button>`:""}${musicHtml(s)}</span>`}</div>
     <div class="stack">
       ${ui.runMsg?`<p class="note" data-keep="1">${esc(ui.runMsg)}</p>`:""}
       ${r.edit?`<p class="small muted" style="margin:0 2px">Werte ändern, Häkchen setzen oder entfernen und dann speichern. Nur Sätze mit Häkchen werden gespeichert.</p>`:warmCardHtml(r)}
-      ${s.items.map((it,i)=>del[i]?"":exCardHtml(r,s,it,i)).join("")}
+      ${s.items.map((it,i)=>del[i]?"":r.edit||i===cur||r.open===i?exCardHtml(r,s,it,i):exMiniHtml(r,it,i)).join("")}
       ${gone.length?`<p class="small muted" style="margin:0 2px">Entfernt: ${gone.map(i=>`<button class="linkbtn" data-rundel="${i}">${esc(EX[s.items[i].id].n)} ↺</button>`).join(", ")}</p>`:""}
       ${ui.runAdd?`<section class="panel stack"><b>Übung hinzufügen</b>${(()=>{const sg=runSuggest(r,s); return sg.length?`<div class="stack" style="gap:6px"><span class="small muted">Passt zu deinem Training heute</span>${sg.map(x=>`<button class="sugbtn" data-runaddid="${x.id}"><b>+ ${esc(EX[x.id].n)}</b><span class="small muted">${esc(MUS_N[x.m]||"")}${x.why?" · "+x.why:""}</span></button>`).join("")}</div>`:""})()}
         <label class="f" for="runaddsel">Oder aus allen Übungen<select id="runaddsel"><optgroup label="Kraft">${exOptions(null,false)}</optgroup><optgroup label="Ausdauer">${exOptions(null,true)}</optgroup></select></label>
         <div class="row"><button class="btn" data-runadd="ok">Hinzufügen</button><button class="btn ghost" data-runadd="cancel">Abbrechen</button></div></section>`
         :`<button class="btn ghost" data-runadd="open">+ Übung hinzufügen</button>`}
-      ${finAskHtml()}
-      ${allDone&&!r.edit?`<div class="panel stack" style="text-align:center"><b>Alle Sätze erledigt 💪</b></div>`:""}
       <section class="panel row" style="justify-content:space-between">
         <label class="f" for="rpe2" style="flex-direction:row;align-items:center;gap:8px">Anstrengung<select id="rpe2">${[5,6,7,8,9,10].map(v=>`<option${v===(r.edit&&state.done[r.date]&&state.done[r.date].rpe||8)?" selected":""}>${v}</option>`).join("")}</select></label>
         ${r.edit?`<button class="btn ghost" data-editcancel="1">Abbrechen</button><button class="btn ghost" data-undone="${r.date}">${ui.delDone===r.date?"Wirklich löschen?":"Training löschen"}</button><button class="btn" data-editsave="1">Speichern</button>`
           :`<button class="btn" data-finish="1">Training beenden</button>`}
       </section>
-    </div>`;
+    </div>${r.edit?"":dockHtml(r,s,cur)}`;
+}
+/* Aktuelle Übung: die erste mit offenen Sätzen */
+function curEx(r,s){const del=r.del||{}; const f=t=>s.items.findIndex((x,i)=>!del[i]&&r.rows[i]&&t(r.rows[i].sets)); const a=r.last?f(L=>L.some(y=>y.done)&&L.some(y=>!y.done)):-1; const o=r.open; if(o!=null&&!del[o]&&r.rows[o]&&r.rows[o].sets.some(y=>!y.done)) return o; return a>=0?a:f(L=>L.some(y=>!y.done))}
+/* Übung, die gerade nicht dran ist: eine Zeile, Tipp öffnet sie */
+function exMiniHtml(r,it,i){
+  const R=r.rows[i], work=R.sets.filter(y=>y.t!=="w"), n=work.filter(y=>y.done).length, all=R.sets.length&&R.sets.every(y=>y.done), y=work.find(y=>!y.done)||work[work.length-1]||{};
+  return `<button class="exmini${all?" done":""}" id="it-${i}" data-openex="${i}"><i aria-hidden="true">${all?"✓":n?`${n}/${work.length}`:work.length}</i><span><b>${esc(EX[it.id].n)}</b><small>${it.role==="cardio"?esc(it.txt||"Ausdauer"):`${all?work.map(setTxt).join(" · "):`${work.length} × ${esc(it.reps)}${Number(y.w)?` · ${fmt(Number(y.w),1)} kg`:""}`}`}</small></span></button>`;
+}
+/* ---------- Bedienleiste unten: immer derselbe Platz für den nächsten Schritt, mit dem Daumen erreichbar ---------- */
+function dockHtml(r,s,cur){
+  if(ui.finAsk) return `<div class="dock">${finAskHtml()}</div>`;
+  const w=r.warm||{}, left=wuLeft(r);
+  if(!w.done&&!r.last) return `<div class="dock"><div class="dock-hd"><span>Aufwärmen</span><b class="mono" id="dk-wu">${durTxt(left!=null?left:wuSec(r))}</b></div>
+    <div class="dock-row"><button class="btn ghost big" data-wu="toggle">${w.start?"Pause":w.acc?"Weiter":"Timer starten"}</button><button class="btn big" data-wu="done">Fertig</button></div></div>`;
+  const rest=r.restUntil?`<div class="dock-rest" role="status"><i id="dk-bar" style="width:${restPct(r)}%"></i><span>Pause</span><b class="mono" id="timer">${durTxt((r.restUntil-Date.now())/1000)}</b><button data-rest="30">+30 s</button><button data-rest="skip">Weiter</button></div>`:"";
+  if(cur<0) return `<div class="dock">${rest}<div class="dock-hd"><span>Alle Sätze erledigt</span></div><button class="btn big" data-finish="1">Training speichern</button></div>`;
+  const it=s.items[cur], R=r.rows[cur], k=R.sets.findIndex(y=>!y.done), y=R.sets[k], isW=y.t==="w", wk=R.sets.filter(x=>x.t!=="w");
+  const lbl=isW?`Aufwärmsatz ${k+1}`:it.role==="cardio"?esc(it.txt||"Ausdauer"):`Satz ${wk.indexOf(y)+1} von ${wk.length}`;
+  const st=(f,v,u)=>`<div class="dkst"><button data-dk="${f}:-1" aria-label="${u} weniger">−</button><span><b class="mono">${v===""||v==null?"–":fmt(Number(v),1).replace(/,0$/,"")}</b><small>${u}</small></span><button data-dk="${f}:1" aria-label="${u} mehr">+</button></div>`;
+  const timed=isTimed(it.id,it.reps), H=ui.hold&&ui.hold.i===cur&&ui.hold.k===k, uni=UNI.has(it.id);
+  const steps=it.role==="cardio"?st("min",y.min,"min"):st("w",y.w,timed?"+ kg":"kg")+(uni?st("l",y.l,timed?"s links":"links")+st("rr",y.rr,timed?"s rechts":"rechts"):st("r",y.r,timed?"Sek.":"Wdh."));
+  return `<div class="dock">${rest}
+    <div class="dock-hd"><span><b>${esc(EX[it.id].n)}</b></span><span class="muted">${lbl}</span></div>
+    <div class="dock-steps${uni&&it.role!=="cardio"?" three":""}">${steps}</div>
+    ${timed&&it.role!=="cardio"?`<div class="dock-row"><button class="btn${H?"":" ghost"} big" data-rhold="${cur}:${k}">${H?`<span id="dk-hold">0</span> s · Stopp`:"Stoppuhr"}</button>${H?"":`<button class="btn big" data-rdone="${cur}:${k}">Speichern</button>`}</div>`
+      :`<button class="btn big" data-rdone="${cur}:${k}">✓ ${isW?"Aufwärmsatz":it.role==="cardio"?"Ausdauer":"Satz"} speichern</button>`}
+  </div>`;
+}
+const restPct=r=>{const t=r.restTotal||120000; return Math.max(0,Math.min(100,(r.restUntil-Date.now())/t*100))};
+function dockStep(a){
+  const [f,d]=a.split(":"), r=ui.run, s=runSession(r), i=curEx(r,s); if(i<0) return;
+  const it=s.items[i], L=r.rows[i].sets, k=L.findIndex(y=>!y.done), y=L[k], st=f==="w"?(BB.has(it.id)?2.5:1):f==="min"?1:isTimed(it.id,it.reps)?5:1;
+  const v=Math.max(f==="min"?1:0,Math.round(((Number(y[f])||0)+Number(d)*st)*100)/100), old=y[f]; y[f]=v;
+  if(f==="l"||f==="rr") y.r=Math.min(Number(y.l)||0,Number(y.rr)||0);
+  // Gewicht gilt auch für die folgenden offenen Sätze, wenn sie gleich waren
+  if(f==="w"&&y.t!=="w") L.forEach((x,j)=>{if(j>k&&!x.done&&x.t!=="w"&&(x.w===""||x.w===old)) x.w=v});
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){} keepScroll(render);
 }
 /* ---------- Trainingsmodus als Satz-Tabelle (Vorbild Hevy) ---------- */
 const durTxt=sec=>{sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=sec%60; return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
@@ -2758,7 +2964,7 @@ function warmCardHtml(r){
     ${plan.map(g=>`<div class="stack" style="gap:6px"><span class="small muted">${esc(g.n)}</span>${g.steps.map(x=>`<label class="checkline wustep${ck[x.id]?" on":""}"><input type="checkbox" data-wuck="${x.id}" ${ck[x.id]?"checked":""}> <span><b>${esc(x.n)}</b> <span class="small muted">${esc(x.d)}</span></span></label>`).join("")}</div>`).join("")}
     ${plan.length?"":`<p class="small muted" style="margin:0">Wähle oben, wie du dich aufwärmen willst.</p>`}
     <div class="row" style="gap:6px;align-items:center"><span class="small muted">Timer</span>${[0,3,5,8,10,15].map(m=>chip("data-wumin",m,(w.tmin!=null?w.tmin:(w.target?Math.round(w.target/60):0))===m,m?m+" min":"aus")).join("")}</div>
-    <div class="row"><button class="btn ghost" data-wu="toggle">${w.start?"Pause":w.acc?"Weiter":"Start"}</button><button class="btn" data-wu="done">✓ Fertig</button><button class="linkbtn" data-wu="skip">Überspringen</button></div>
+    <div><button class="linkbtn" data-wu="skip">Aufwärmen überspringen</button></div>
     <p class="small muted" style="margin:0">Die Übungen passen zu den Muskeln von heute, deine Auswahl bleibt für die nächsten Trainings gespeichert. <a href="https://doi.org/10.1519/JSC.0b013e3181c643a0" target="_blank" rel="noopener">Fradkin et al., 2010</a></p>
   </section>`;
 }
@@ -2809,7 +3015,7 @@ function rowCheck(i,k){
   let rest=y.t==="d"?0:y.t==="w"?Math.min(60,restFor(it)):restFor(it);
   if(q>i&&r.rows[q]&&r.rows[q].sets.some(x=>!x.done)&&y.t!=="w") rest=0;
   if(rest>0) startRest(rest); else r.restUntil=null;
-  if(r.rows[i].sets.every(x=>x.done)) r.scrollTo=i+1;
+  if(r.rows[i].sets.every(x=>x.done)){r.open=null; const n=curEx(r,s); if(n>=0) r.scrollTo=n}
   else if(q>=0&&y.t!=="w"&&r.rows[q].sets.some(x=>!x.done)) r.scrollTo=q;
 }
 function itemLeft(r,s,i){
@@ -2834,7 +3040,7 @@ function openSets(r){const s=runSession(r), del=r.del||{}; let n=0; s.items.forE
 function finishTap(){
   const r=ui.run; if(!r) return; const n=openSets(r), d=setCount(runLogs(r));
   if(!n&&d){finishRun(); render(); return}
-  ui.finAsk={n,d}; render(); const el=document.getElementById("finask"); if(el) el.scrollIntoView({block:"center"});
+  ui.finAsk={n,d}; keepScroll(render);
 }
 function finishAsk(a){
   const r=ui.run; ui.finAsk=null; if(!r) {render(); return}
@@ -2847,7 +3053,7 @@ function finAskHtml(){
   const q=ui.finAsk; if(!q) return "";
   return `<section class="panel stack finask" id="finask" role="alertdialog" aria-label="Training beenden"><h3>${q.d?`${q.n} ${q.n===1?"Satz ist":"Sätze sind"} nicht abgehakt`:"Noch kein Satz abgehakt"}</h3>
     <p class="small muted" data-keep="1" style="margin:0">${q.d?"Hast du sie gemacht?":"Hast du trainiert und nur das Abhaken vergessen?"}</p>
-    <div class="stack" style="gap:8px">${q.n?`<button class="btn" data-finask="all">Ja, alle Sätze speichern</button>`:""}${q.d?`<button class="btn ghost" data-finask="done">Nur die ${q.d} abgehakten speichern</button>`:`<button class="btn ghost" data-finask="drop">Training verwerfen</button>`}<button class="btn ghost" data-finask="back">Weiter trainieren</button></div></section>`;
+    <div class="stack" style="gap:8px">${q.n?`<button class="btn" data-finask="all">Ja, alle Sätze speichern</button>`:""}${q.d?`<button class="btn ghost" data-finask="done">Nur die abgehakten speichern</button>`:`<button class="btn ghost" data-finask="drop">Training verwerfen</button>`}<button class="btn ghost" data-finask="back">Weiter trainieren</button></div></section>`;
 }
 function finishRun(){
   const r=ui.run; if(!r) return;
@@ -2912,14 +3118,15 @@ function lineChart(pts,unit){
   const W=560,H=190,pl=60,pb=24,pt=12, vs=pts.map(p=>p.v), lo=Math.floor(Math.min(...vs)-1), hi=Math.ceil(Math.max(...vs)+1);
   const t0=parseIso(pts[0].d).getTime(), t1=parseIso(pts[pts.length-1].d).getTime()||t0+1;
   const x=d=>pl+(W-pl-12)*((parseIso(d).getTime()-t0)/Math.max(1,t1-t0)), y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
-  const path=pts.map((p,i)=>`${i?"L":"M"}${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const sm=pts.length>=8, tr=pts.map((p,i)=>{if(!sm) return p.v; const w=pts.slice(Math.max(0,i-2),i+3); return w.reduce((a,q)=>a+q.v,0)/w.length});
+  const path=pts.map((p,i)=>`${i?"L":"M"}${x(p.d).toFixed(1)},${y(tr[i]).toFixed(1)}`).join(" ");
   const last=pts[pts.length-1];
   return `<div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf Körpergewicht">
     ${[lo,(lo+hi)/2,hi].map(t=>`<line x1="${pl}" x2="${W-4}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" class="axis">${fmt(t,1)}</text>`).join("")}
     <text x="${pl}" y="${H-6}" class="axis">${pts[0].d.slice(5).split("-").reverse().join(".")}</text>
     <text x="${W-12}" y="${H-6}" text-anchor="end" class="axis">${last.d.slice(5).split("-").reverse().join(".")}</text>
     <path d="${path}" class="line"/>
-    ${pts.map(p=>`<g class="pt"><circle cx="${x(p.d)}" cy="${y(p.v)}" r="10" fill="transparent"/><circle cx="${x(p.d)}" cy="${y(p.v)}" r="${p===last?5:3}" class="dotm"/><title>${p.d}: ${fmt(p.v,1)} ${unit}</title></g>`).join("")}
+    ${pts.map(p=>`<g class="pt"><circle cx="${x(p.d)}" cy="${y(p.v)}" r="10" fill="transparent"/><circle cx="${x(p.d)}" cy="${y(p.v)}" r="${p===last?5:3}" class="dotm${sm&&p!==last?" pale":""}"/><title>${p.d}: ${fmt(p.v,1)} ${unit}</title></g>`).join("")}
   </svg></div>`;
 }
 /* Körperzusammensetzung von der Waage (über Health Connect): letzte Werte, Veränderung, Verläufe */
@@ -2945,6 +3152,17 @@ function bodyCompHtml(bw){
     ${ln.length>1?`<div class="small muted">Fettfreie Masse (kg)</div>${lineChart(ln.map(x=>({d:x.d,v:x.lean})),"kg")}`:""}
     <p class="small muted" style="margin:0">Werte der Waage über Health Connect. Körperfett per Waage schwankt mit Wasserhaushalt und Tageszeit: am besten immer morgens nüchtern messen und auf den Trend achten.</p>`;
 }
+/* Kraftverlauf der meisttrainierten Übungen: Trend statt einzelner Tageswerte */
+function strengthHtml(h){
+  const from=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-84)), S={};
+  for(const [d,x] of h){if(d<from) continue; for(const [id,a] of Object.entries(x.sets||{})){if(!EX[id]) continue; const e=Math.max(0,...a.map(setE1)); if(e>0) (S[id]||(S[id]=[])).push(e)}}
+  const L=Object.entries(S).filter(([,v])=>v.length>=3).sort((a,b)=>b[1].length*Math.sqrt(Math.max(...b[1]))-a[1].length*Math.sqrt(Math.max(...a[1]))).slice(0,4); if(!L.length) return "";
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  return `<section class="panel stack"><h3>Deine Kraft, letzte 12 Wochen</h3><div class="strength">${L.map(([id,v])=>{
+    const n=Math.min(3,Math.floor(v.length/2)), p=Math.round((avg(v.slice(-n))/avg(v.slice(0,n))-1)*100), lo=Math.min(...v), hi=Math.max(...v), W=96, H=34;
+    const pts=v.map((y,i)=>[3+i*(W-6)/(v.length-1), hi>lo?H-4-(y-lo)/(hi-lo)*(H-8):H/2]), e=pts[pts.length-1];
+    return `<button data-hist="${id}"><span class="sn"><b>${esc(EX[id].n)}</b><small>${fmt(v[v.length-1],1)} kg 1RM</small></span><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts.map(q=>q.map(z=>z.toFixed(1)).join(",")).join(" ")}"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="3"/></svg><b class="mono sd${p>0?" up":p<0?" down":""}">${p>0?"+":p<0?"−":"±"}${Math.abs(p)} %</b></button>`}).join("")}</div></section>`;
+}
 function viewFortschritt(){
   const p=state.profile, h=history();
   const wk=mondayOf(TODAY); let planned=0, doneW=0;
@@ -2954,35 +3172,33 @@ function viewFortschritt(){
   const prs={}; for(const [d,x] of h) for(const [id,arr] of Object.entries(x.sets||{})) for(const s of arr){const e=setE1(s); if(e>(prs[id]?.e||0)) prs[id]={e,w:s.w,r:s.r,d}}
   const bw=state.bw.slice().sort((a,b)=>a.d<b.d?-1:1);
   const bwDelta=bw.length>1?bw[bw.length-1].v-bw[0].v:null;
+  const PR=Object.entries(prs).filter(([id])=>EX[id]).sort((a,b)=>b[1].e-a[1].e), prShow=ui.prAll?PR:PR.slice(0,5);
   return `<div class="stack">
-    <div class="tiles">
-      ${tile("Diese Woche",`${doneW}/${planned}`,"Einheiten erledigt")}
-      ${tile("Wochen-Serie",weekStreak(),"Wochen in Folge aktiv")}
-      ${tile("Einheiten gesamt",h.length)}
-      ${tile("Volumen 4 Wochen",fmt(weeks.slice(-4).reduce((a,w)=>a+w.value,0)/1000,1)+" t","Gewicht × Wiederholungen")}
+    <div class="tiles three">
+      ${tile("Woche",`${doneW}<small>/${planned}</small>`,"erledigt")}
+      ${tile("Serie",weekStreak(),"Wochen")}
+      ${tile("Total",h.length,"Trainings")}
     </div>
-    <section class="panel stack"><h3>Sätze pro Muskelgruppe diese Woche</h3>${muscleHtml()}</section>
-    <section class="panel stack"><h3>Trainingsvolumen pro Woche (kg)</h3>${barChart(weeks,"kg")}
+    ${strengthHtml(h)}
+    <section class="panel stack"><h3>Trainingsvolumen pro Woche</h3>${barChart(weeks,"kg")}
       ${h.length?"":`<p class="small muted" style="margin:0">Noch keine Sätze protokolliert. Starte eine Einheit im Reiter <button class="linkbtn" data-goto="training">Training</button>.</p>`}</section>
-    <div class="grid2">
-      <section class="panel stack"><h3>Bestleistungen</h3>
-        ${Object.keys(prs).length?`<div class="tablewrap"><table><thead><tr><th>Übung</th><th>Bester Satz</th><th>1RM geschätzt</th></tr></thead><tbody>
-        ${Object.entries(prs).sort((a,b)=>b[1].e-a[1].e).map(([id,x])=>`<tr><td><button class="linkbtn" data-hist="${id}">${esc(EX[id].n)}</button></td><td class="mono">${fmt(x.w,1)} × ${x.r}</td><td class="mono">${fmt(x.e,1)} kg</td></tr>`).join("")}
-        </tbody></table></div><p class="small muted" style="margin:0">1RM geschätzt nach Epley aus Sätzen bis 12 Wiederholungen. Tippe auf eine Übung für ihren Verlauf.</p>`:`<p class="small muted" style="margin:0">Erscheinen, sobald du Sätze mit Gewicht speicherst.</p>`}
-      </section>
-      <section class="panel stack"><h3>Abzeichen</h3>
-        <div class="medals">${badgeList().map((b,i)=>`<div class="medal${b.got?"":" off"}" title="${b.got?"Erreicht":"Noch offen"}"><i aria-hidden="true">${["🏁","🔟","⭐","🏅","💯","🔥","🌋","🏋️","🏔️"][i]||"🏆"}</i>${esc(b.n)}</div>`).join("")}</div>
-      </section>
-    </div>
+    <section class="panel stack"><h3>Sätze pro Muskelgruppe diese Woche</h3>${muscleHtml()}</section>
     <section class="panel stack"><h3>Körpergewicht (kg)</h3>
       <form class="row" id="bwform">
-        <label class="f" for="bwv">Gewicht<input id="bwv" type="number" step="0.1" min="30" max="300" value="${bw.length?bw[bw.length-1].v:p.weight}" style="width:120px"></label>
+        <label class="f" for="bwv">Gewicht<input id="bwv" type="number" step="0.1" min="30" max="300" value="${bw.length?Math.round(bw[bw.length-1].v*10)/10:p.weight}" style="width:120px"></label>
         <label class="f" for="bwd">Datum<input id="bwd" type="date" value="${todayIso}"></label>
         <button class="btn" type="submit" style="align-self:flex-end">Eintragen</button>
-        ${bwDelta!==null?`<span class="small muted" style="align-self:flex-end">${bwDelta>0?"+":""}${fmt(bwDelta,1)} kg seit ${bw[0].d}</span>`:""}
+        ${bwDelta!==null?`<span class="small muted" style="align-self:flex-end">${bwDelta>0?"+":""}${fmt(bwDelta,1)} kg seit ${parseIso(bw[0].d).getDate()}.${parseIso(bw[0].d).getMonth()+1}.</span>`:""}
       </form>
       ${lineChart(bw.map(x=>({d:x.d,v:x.v})),"kg")}
       ${bodyCompHtml(bw)}
+    </section>
+    <section class="panel stack"><h3>Bestleistungen</h3>
+        ${PR.length?`<ul class="prlist">${prShow.map(([id,x])=>`<li><button data-hist="${id}"><span><b>${esc(EX[id].n)}</b><small>${fmt(x.w,1)} kg × ${x.r}</small></span><span class="mono"><b>${fmt(x.e,1)}</b><small>kg 1RM</small></span></button></li>`).join("")}</ul>
+        ${PR.length>5?`<button class="linkbtn small" data-prall="1" style="align-self:flex-start">${ui.prAll?"Weniger anzeigen":`Alle ${PR.length} anzeigen`}</button>`:""}<p class="small muted" style="margin:0">1RM geschätzt nach Epley aus Sätzen bis 12 Wiederholungen. Tippe auf eine Übung für ihren Verlauf.</p>`:`<p class="small muted" style="margin:0">Erscheinen, sobald du Sätze mit Gewicht speicherst.</p>`}
+    </section>
+    <section class="panel stack"><h3>Abzeichen</h3>
+        <div class="medals">${badgeList().map((b,i)=>`<div class="medal${b.got?"":" off"}" title="${b.got?"Erreicht":"Noch offen"}"><i aria-hidden="true">${["1","10","25","50","100","4","12","kg","100"][i]||""}<small>${["","","","","","Wo.","Wo.","","t"][i]||""}</small></i>${esc(b.n)}</div>`).join("")}</div>
     </section>
   </div>`;
 }
@@ -3088,7 +3304,7 @@ function viewErnaehrung(){
   const pct=g=>T.kcal?Math.round(g/T.kcal*100):0, perKg=g=>fmt(g/p.weight,1);
   return `<div class="stack">
     ${coachHtml(true)}
-    <div class="grid2">
+    <div>
       <section class="panel stack">
         <div class="cal-head"><button class="btn ghost" data-fday="-1" aria-label="Voriger Tag">‹</button><h2>${day===todayIso?"Heute":`${WD[isoWd(dd)]}, ${dd.getDate()}.${dd.getMonth()+1}.`}</h2><button class="btn ghost" data-fday="1" aria-label="Nächster Tag">›</button></div>
         <div class="rings">${ringHtml("Kalorien",kcal,T.kcal,"kcal","var(--accent)")}${ringHtml("Protein",prot,T.prot,"g","var(--green)")}</div>
@@ -3097,30 +3313,31 @@ function viewErnaehrung(){
         ${noMac?`<div class="small muted">${noMac===1?"1 Eintrag":noMac+" Einträge"} ohne Angaben zu Kohlenhydraten und Fett.</div>`:""}
         ${list.length?`<ul class="exlist">${list.map((x,i)=>`<li><span>${x.supp?"💊 ":""}${esc(x.n)}</span><span class="presc">${x.k} kcal · ${x.p} g <button class="linkbtn" data-fdel="${i}" aria-label="${esc(x.n)} entfernen">✕</button></span></li>`).join("")}</ul>`:`<p class="small muted" style="margin:0">Noch nichts eingetragen. Tippe unten auf ein Lebensmittel oder trage eigene Werte ein.</p>`}
       </section>
+    </div>
+    <section class="panel stack">
+      <div class="row" style="justify-content:space-between;align-items:center"><h3>Schnell eintragen</h3>${NATIVE&&NATIVE.scanBarcode?`<button class="btn" data-scan="1">Barcode scannen</button>`:""}</div>
+      ${scanHtml()}
+      <form class="foodform" id="foodform">
+        <div class="fwrap"><label class="f" for="fn">Lebensmittel<input id="fn" type="text" maxlength="60" autocomplete="off" placeholder="Tippen, z. B. Magerquark"></label><div id="fsug" class="fsug" hidden></div></div>
+        <label class="f" for="fg">Gramm<input id="fg" type="number" min="1" max="3000" inputmode="numeric"></label>
+        <label class="f" for="fk">kcal<input id="fk" type="number" min="0" max="5000"></label>
+        <label class="f" for="fp">Protein<input id="fp" type="number" min="0" max="400"></label>
+        <label class="f" for="fc">Kohlenh.<input id="fc" type="number" min="0" max="800"></label>
+        <label class="f" for="ff">Fett<input id="ff" type="number" min="0" max="400"></label>
+        <button class="btn" type="submit">Hinzufügen</button>
+      </form>
+      <p class="small muted" style="margin:0">Beim Tippen erscheinen passende Lebensmittel; nach der Auswahl rechnen sich kcal und Makronährstoffe aus der Menge. Die Werte pro 100 g sind gerundete Durchschnittswerte, eigene Einträge gehen weiterhin.${NATIVE&&NATIVE.scanBarcode?"":" Der Barcode-Scanner funktioniert in der Android-App."}</p>
+    </section>
+    ${mealHtml()}
+    ${C().on&&C().ai!==false&&aiAvail()?`<section class="panel"><button class="linkbtn" data-askmeal="1">Was soll ich ${day===todayIso?"heute":"an diesem Tag"} noch essen? Frag deinen Trainer</button></section>`:""}
+    <details class="fold"><summary>Tagesziel und Makronährstoffe</summary><div class="stack">
       <section class="panel stack">
         <h3>Dein Tagesziel</h3>
         <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">${tile("Kalorien",fmt(T.kcal))}${tile("Protein",T.prot+" g",`${perKg(T.prot)} g/kg · ${pct(T.prot*4)} %`)}${tile("Fett",T.fat+" g",`${perKg(T.fat)} g/kg · ${pct(T.fat*9)} %`)}${tile("Kohlenhydrate",T.carbs+" g",`${perKg(T.carbs)} g/kg · ${pct(T.carbs*4)} %`)}</div>
         <p class="small muted" style="margin:0">Grundumsatz ${fmt(T.bmr)} kcal (Mifflin-St Jeor) × Aktivität ${fmt(T.f,3)} = ${fmt(T.tdee)} kcal${T.adj?`, ${T.adj>0?"+":"−"}${Math.abs(T.adj)} kcal für dein Ziel ${esc(GOALS[p.goal].n)}`:""}${T.ca?`, ${T.ca>0?"+":"−"}${Math.abs(T.ca)} kcal vom Trainer`:""}. Alles Schätzwerte: Wenn sich dein Gewicht über 2–3 Wochen anders entwickelt als geplant, passe die Kalorien um 100–200 kcal an.</p>
         <p class="sources" style="margin:0"><a href="https://doi.org/10.1093/ajcn/51.2.241" target="_blank" rel="noopener">Mifflin et al., 1990</a></p>
       </section>
-    </div>
-    ${mealHtml()}
-    <section class="panel stack">
-      <div class="row" style="justify-content:space-between;align-items:center"><h3>Schnell eintragen</h3>${NATIVE&&NATIVE.scanBarcode?`<button class="btn" data-scan="1">Barcode scannen</button>`:""}</div>
-      ${scanHtml()}
-      <form class="row" id="foodform">
-        <div class="fwrap" style="flex:1 1 220px"><label class="f" for="fn">Lebensmittel<input id="fn" type="text" maxlength="60" autocomplete="off" placeholder="Tippen, z. B. Magerquark"></label><div id="fsug" class="fsug" hidden></div></div>
-        <label class="f" for="fg">Menge (g)<input id="fg" type="number" min="1" max="3000" inputmode="numeric" style="width:90px"></label>
-        <label class="f" for="fk">kcal<input id="fk" type="number" min="0" max="5000" style="width:90px"></label>
-        <label class="f" for="fp">Protein (g)<input id="fp" type="number" min="0" max="400" style="width:90px"></label>
-        <label class="f" for="fc">KH (g)<input id="fc" type="number" min="0" max="800" style="width:90px"></label>
-        <label class="f" for="ff">Fett (g)<input id="ff" type="number" min="0" max="400" style="width:90px"></label>
-        <button class="btn" type="submit" style="align-self:flex-end">Hinzufügen</button>
-      </form>
-      <p class="small muted" style="margin:0">Beim Tippen erscheinen passende Lebensmittel; nach der Auswahl rechnen sich kcal und Makronährstoffe aus der Menge. Die Werte pro 100 g sind gerundete Durchschnittswerte, eigene Einträge gehen weiterhin.${NATIVE&&NATIVE.scanBarcode?"":" Der Barcode-Scanner funktioniert in der Android-App."}</p>
-    </section>
-    ${C().on&&C().ai!==false&&aiAvail()?`<section class="panel"><button class="linkbtn" data-askmeal="1">Was soll ich ${day===todayIso?"heute":"an diesem Tag"} noch essen? Frag deinen Trainer</button></section>`:""}
-    ${macroHtml(T,p)}
+    ${macroHtml(T,p)}</div></details>
   </div>`;
 }
 
@@ -3173,7 +3390,7 @@ function novaHtml(s){
 const MEAL_SYS=`Du bist Ernährungsberater in der Fitness-App 4Peak und schätzt Nährwerte einer Mahlzeit, die jemand auswärts gegessen hat (Restaurant, Kantine, Imbiss, bei Freunden). Die Person beschreibt auf Deutsch, was sie gegessen und getrunken hat, oft ungenau, oder schickt ein Foto ihres Tellers (dann Portionen anhand von Teller, Besteck und Händen abschätzen; die Beschreibung ergänzt das Foto, z. B. versteckte Zutaten oder Getränke). Zerlege die Beschreibung in Posten und schätze für jeden realistische Restaurantportionen in der Schweiz (eher grosszügig, mit Öl, Butter und Saucen, die beim Auswärtsessen üblich sind). Wenn eine Kette oder ein bekanntes Gericht genannt ist (z. B. McDonald's Big Mac, Döner), nutze die bekannten Werte. Getränke mit Kalorien als eigenen Posten. Ist auf dem Foto kein Essen, gib {"items":[],"note":"Auf dem Foto ist kein Essen zu sehen."} zurück. Antworte NUR mit JSON: {"items":[{"n":"kurzer Name mit Portion, z. B. Pizza Margherita (ganze, ca. 350 g)","k":kcal,"p":Protein g,"c":Kohlenhydrate g,"f":Fett g}],"note":"ein kurzer Satz, was die Schätzung am stärksten beeinflusst oder ein Tipp für die nächste Bestellung"}. Ganze Zahlen. Höchstens 8 Posten.`;
 function mealHtml(){
   const m=ui.meal||{}, it=m.items||[], sum=k=>it.reduce((a,x)=>a+(x[k]||0),0);
-  if(!aiAvail()) return `<section class="panel stack"><h3>Auswärts gegessen?</h3><p class="small muted" style="margin:0">Beschreib dein Essen oder fotografiere den Teller, und die KI schätzt die Nährwerte. Dafür braucht es deinen KI-Zugang (API-Schlüssel beim Trainer).</p></section>`;
+  if(!aiAvail()) return `<section class="panel stack"><h3>Auswärts gegessen?</h3><p class="small muted" data-keep="1" style="margin:0">Beschreib dein Essen oder fotografiere den Teller, und die KI schätzt die Nährwerte. Dafür braucht es deinen KI-Zugang (API-Schlüssel beim Trainer).</p></section>`;
   return `<section class="panel stack">
     <h3>Auswärts gegessen?</h3>
     <form class="stack" id="mealform" style="gap:8px">
@@ -3233,7 +3450,7 @@ function scanHtml(){
 const VIEWS={kalender:viewKalender,training:viewTraining,fortschritt:viewFortschritt,ernaehrung:viewErnaehrung,plan:viewPlan,uebungen:viewUebungen,supps:viewSupps,wear:viewWear,profil:viewProfil};
 /* Untere Leiste (Handy): vier frei wählbare Bereiche plus „Mehr“ */
 const NAV_TABS=[
-  ["kalender","Kalender",'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+  ["kalender","Heute",'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
   ["training","Training",'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'],
   ["fortschritt","Fortschritt",'<path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7"/>'],
   ["ernaehrung","Ernährung",'<path d="M12 7c-1.5-2.5-6-2.5-7 1.5S6.5 20 9 20c1.2 0 1.8-.6 3-.6s1.8.6 3 .6c2.5 0 5-7.5 4-11.5S13.5 4.5 12 7z"/><path d="M12 7c0-2 1-3.5 2.5-4"/>'],
@@ -3268,7 +3485,7 @@ function tidyInfo(root){
   ui.infoOpen=ui.infoOpen||new Set();
   root.querySelectorAll("p.small.muted").forEach(p=>{
     const txt=p.textContent.trim();
-    if(txt.length<90||p.id||p.closest("[data-keep]")||/^Noch /.test(txt)) return;
+    if(txt.length<90||p.id||p.dataset.keep||p.closest("[data-keep]")||/^Noch /.test(txt)) return;
     const box=p.closest(".panel,section"), h=box&&[...box.querySelectorAll("h2,h3")].find(x=>x.closest(".panel,section")===box);
     if(!h) return;
     const key=(ui.tab+":"+h.textContent.trim()).slice(0,60);
@@ -3282,6 +3499,7 @@ function tidyInfo(root){
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===ui.tab?"true":"false"));
   navSync();
+  document.body.classList.toggle("running",ui.tab==="training"&&!!ui.run&&!ui.run.edit);
   const v=document.getElementById("view");
   if(ui.tab==="uebungen"&&ui.openEx) ui.exOpen=ui.openEx;
   try{v.innerHTML=VIEWS[ui.tab](); tidyInfo(v)}
@@ -3291,7 +3509,7 @@ function render(){
   if(ui.tab==="uebungen"&&ui.openEx){const el=document.getElementById("ex-"+ui.openEx); if(el){el.open=true; ui.exOpen=ui.openEx; el.scrollIntoView({block:"start"})} ui.openEx=null;}
   persistRun();
 }
-function go(tab){if(tab==="wear") askWatch(); if(tab!==ui.tab){(ui.hist||(ui.hist=[])).push(ui.tab); if(ui.hist.length>20) ui.hist.shift()} ui.tab=tab; ui.more=false; try{localStorage.setItem(LS_KEY+".tab",tab)}catch(e){} render(); window.scrollTo(0,0)}
+function go(tab){if(tab==="wear") askWatch(); if(tab!==ui.tab){(ui.hist||(ui.hist=[])).push(ui.tab); if(ui.hist.length>20) ui.hist.shift()} ui.tab=tab; ui.more=false; ui.finAsk=null; try{localStorage.setItem(LS_KEY+".tab",tab)}catch(e){} render(); window.scrollTo(0,0)}
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("toggle",e=>{const d=e.target; if(!d.dataset||!d.dataset.exitem) return; const id=d.dataset.exitem;
@@ -3299,7 +3517,13 @@ document.addEventListener("toggle",e=>{const d=e.target; if(!d.dataset||!d.datas
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]"); if(b) go(b.dataset.tab)});
 document.getElementById("view").addEventListener("click",e=>{
   if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(err){}}
-  const t=e.target.closest("[data-rescue],[data-rescueno],[data-rescueok],[data-finask],[data-cancelday],[data-uncancel],[data-hcset],[data-mealphoto],[data-mealadd],[data-mealclr],[data-motionexp],[data-exmusc],[data-exmarkc],[data-exfilt],[data-exreset],[data-day],[data-mon],[data-done],[data-undone],[data-editdone],[data-editsave],[data-editcancel],[data-ex],[data-goto],#btconnect,[data-start],[data-rest],[data-cardio],[data-logset],[data-repeat],[data-fav],[data-block],[data-blockrun],[data-applyrec],[data-prodadd],[data-prodrm],[data-prodfood],[data-brand],[data-editplan],button[data-pe],[data-skipex],[data-finish],[data-closesum],[data-fday],[data-wuck],[data-wumod],[data-wucardio],[data-wumin],[data-askmeal],[data-fdel],[data-health],[data-scan],[data-scanforget],[data-stype],[data-hist],[data-exnew],[data-exdel],[data-backup],[data-unmove],[data-media],[data-rdone],[data-rhold],[data-coach],[data-coachdo],[data-coachhide],[data-chat],[data-chatsend],[data-chatdo],[data-chatclear],[data-memdel],[data-feel],[data-ready],[data-blockdo],[data-rtype],[data-rprev],[data-radd],[data-rdel],[data-rwarm],[data-wu],[data-rundel],[data-runadd],[data-runaddid],[data-watchsend],[data-watchask],[data-pickmus],[data-info]"); if(!t) return;
+  const t=e.target.closest("[data-calfull],[data-tipsall],[data-dk],[data-openex],[data-runmin],[data-prall],[data-rescue],[data-rescueno],[data-rescueok],[data-finask],[data-cancelday],[data-uncancel],[data-hcset],[data-mealphoto],[data-mealadd],[data-mealclr],[data-motionexp],[data-exmusc],[data-exmarkc],[data-exfilt],[data-exreset],[data-day],[data-mon],[data-done],[data-undone],[data-editdone],[data-editsave],[data-editcancel],[data-ex],[data-goto],#btconnect,[data-start],[data-rest],[data-cardio],[data-logset],[data-repeat],[data-fav],[data-block],[data-blockrun],[data-applyrec],[data-prodadd],[data-prodrm],[data-prodfood],[data-brand],[data-editplan],button[data-pe],[data-skipex],[data-finish],[data-closesum],[data-fday],[data-wuck],[data-wumod],[data-wucardio],[data-wumin],[data-askmeal],[data-fdel],[data-health],[data-scan],[data-scanforget],[data-stype],[data-hist],[data-exnew],[data-exdel],[data-backup],[data-unmove],[data-media],[data-rdone],[data-rhold],[data-coach],[data-coachdo],[data-coachhide],[data-chat],[data-chatsend],[data-chatdo],[data-chatclear],[data-memdel],[data-feel],[data-ready],[data-blockdo],[data-rtype],[data-rprev],[data-radd],[data-rdel],[data-rwarm],[data-wu],[data-rundel],[data-runadd],[data-runaddid],[data-watchsend],[data-watchask],[data-pickmus],[data-info]"); if(!t) return;
+  if(t.dataset.calfull){ui.calFull=!ui.calFull; keepScroll(render); return}
+  if(t.dataset.tipsall){ui.tipsAll=!ui.tipsAll; keepScroll(render); return}
+  if(t.dataset.prall){ui.prAll=!ui.prAll; keepScroll(render); return}
+  if(t.dataset.dk){dockStep(t.dataset.dk); return}
+  if(t.dataset.openex){const i=Number(t.dataset.openex), r=ui.run; r.open=r.open===i?null:i; if(r.open!=null) r.scrollTo=i; keepScroll(render); return}
+  if(t.dataset.runmin){go("kalender"); return}
   if(t.dataset.rescue){rescueApply(t.dataset.rescue); return}
   if(t.dataset.rescueno){(state.rescueNo||(state.rescueNo={}))[t.dataset.rescueno]=1; ui.rescue=ui.rescue.filter(x=>x.d!==t.dataset.rescueno); save(); render(); return}
   if(t.dataset.rescueok){ui.autoSaved=[]; render(); return}
@@ -3342,7 +3566,7 @@ document.getElementById("view").addEventListener("click",e=>{
   if(t.dataset.pickmus){ui.pickMus=ui.pickMus===t.dataset.pickmus?null:t.dataset.pickmus; keepScroll(render); return}
   if(t.dataset.pe){const y=window.scrollY; planEdit(t.dataset.pe,t.dataset.k,Number(t.dataset.i),t.dataset.val); if(t.dataset.val) window.scrollTo(0,y); return}
   if(t.dataset.start){startRun(t.dataset.start); return}
-  if(t.dataset.rest){if(t.dataset.rest==="skip"){ui.run.restUntil=null; keepScroll(render)} else {ui.run.restUntil+=30000; tick()} return}
+  if(t.dataset.rest){if(t.dataset.rest==="skip"){ui.run.restUntil=null; keepScroll(render)} else {ui.run.restUntil+=30000; ui.run.restTotal=(ui.run.restTotal||0)+30000; tick()} return}
   if(t.dataset.media){if(NATIVE&&NATIVE.media) NATIVE.media(t.dataset.media); return}
   if(t.dataset.editdone){const d=t.dataset.editdone; if(ui.run&&!ui.run.edit) return; ui.summary=null; ui.delDone=null; ui.run={date:d,edit:true,logs:{},rows:{},warm:{acc:0,start:null,done:true},restUntil:null,t0:Date.now()}; go("training"); return}
   if(t.dataset.editsave){saveEdit(); return}
