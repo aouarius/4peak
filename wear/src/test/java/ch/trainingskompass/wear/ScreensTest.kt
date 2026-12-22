@@ -90,6 +90,19 @@ class ScreensTest {
         it.run = runOf().apply { index = 2; setNo = 2; weight = 70.0; reps = 8 }
     }
 
+    @Test fun exerciseTimed() = shot("04b-uebung-zeit") { it.run = runOf().apply { index = 5; reps = 40 } }
+
+    /** Watch 8 mit 40 mm */
+    @Test @Config(sdk = [34], qualifiers = "w219dp-h219dp-round-watch-xhdpi") fun exerciseSmall() = shot("13-uebung-40mm") {
+        WorkoutService.hr.value = 128; WorkoutService.kcal.value = 46
+        it.run = runOf().apply { index = 2; setNo = 2; weight = 72.5; reps = 8 }
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w219dp-h219dp-round-watch-xhdpi") fun restSmall() = shot("14-pause-40mm") {
+        WorkoutService.hr.value = 112; WorkoutService.kcal.value = 58; Motion.lastSummary.value = "8 gezählt · gleichmässiges Tempo"
+        it.run = runOf().apply { setNo = 2; restLen = 120_000; restUntil = System.currentTimeMillis() + 92_000 }
+    }
+
     @Test fun rest() = shot("05-pause") {
         WorkoutService.hr.value = 112; WorkoutService.kcal.value = 58; Motion.lastSummary.value = "8 gezählt · gleichmässiges Tempo"
         it.run = runOf().apply { setNo = 2; restLen = 120_000; restUntil = System.currentTimeMillis() + 92_000 }

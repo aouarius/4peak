@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,17 +22,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.ChipColors
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.Icon
@@ -89,13 +105,61 @@ fun GradButton(size: Dp, onClick: () -> Unit, content: @Composable () -> Unit) {
     ) { content() }
 }
 
+/** Form des Randknopfs: oben abgerundet, unten folgt er dem runden Glas */
+private class EdgeShape(private val inset: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        val half = size.width / 2
+        val radius = half - inset.toPx()
+        val centerY = size.height - half
+        val flank = radius * 0.72f
+        val corner = CornerRadius(minOf(size.height * 0.45f, 22.dp.toPx()))
+        val glass = Path().apply { addOval(Rect(half - radius, centerY - radius, half + radius, centerY + radius)) }
+        val top = Path().apply {
+            addRoundRect(RoundRect(half - flank, 0f, half + flank, size.height, corner, corner, CornerRadius.Zero, CornerRadius.Zero))
+        }
+        Outline.Generic(Path().apply { op(glass, top, PathOperation.Intersect) })
+    }
+}
+
+/** Hauptknopf unten am Rand: immer an derselben Stelle und auch mit nassen Fingern leicht zu treffen */
+@Composable
+fun EdgeButton(label: String, modifier: Modifier = Modifier, height: Dp = 50.dp, inset: Dp = 4.dp, onClick: () -> Unit) {
+    Box(
+        modifier.fillMaxWidth().height(height).clip(EdgeShape(inset)).background(Brand.grad).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 48.dp, end = 48.dp, bottom = 6.dp + inset / 2),
+        )
+    }
+}
+
+/** Liste mit festem Hauptknopf am unteren Rand */
+@Composable
+fun EdgeList(label: String?, onClick: () -> Unit, top: Dp = 32.dp, content: ScalingLazyListScope.() -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        ScalingLazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = rememberScalingLazyListState(initialCenterItemIndex = 0),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = top, bottom = if (label == null) 40.dp else 62.dp),
+            autoCentering = null,
+            content = content,
+        )
+        if (label != null) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(66.dp).background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color.Black)))
+            EdgeButton(label, Modifier.align(Alignment.BottomCenter), onClick = onClick)
+        }
+    }
+}
+
 /** Runder Nebenknopf (zurück, weiter) */
 @Composable
-fun RoundButton(size: Dp, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+fun RoundButton(size: Dp, label: String, enabled: Boolean = true, font: Int = 20, onClick: () -> Unit) {
     Box(
         Modifier.size(size).clip(CircleShape).background(Brand.TileHi).alpha(if (enabled) 1f else 0.35f).clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    ) { Text(label, fontSize = font.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1) }
 }
 
 /** Pillenknopf; primary = Verlauf */
@@ -131,21 +195,21 @@ fun HeartIcon(color: Color, size: Dp = 14.dp) {
     Icon(painterResource(R.drawable.ic_heart), contentDescription = null, tint = color, modifier = Modifier.size(size))
 }
 
-/** Pulszonen-Bogen unten am Rand wie bei Samsung Health; die aktuelle Zone leuchtet */
+/** Pulszonen-Bogen am linken Rand (unten sitzt der Hauptknopf); die aktuelle Zone leuchtet */
 @Composable
 fun ZoneArc(zone: Int) {
     Canvas(Modifier.fillMaxSize().padding(4.dp)) {
         val w = 5.dp.toPx()
         val inset = w
-        val seg = 21f
-        val gap = 3f
-        val start = 90f + 2.5f * seg // links unten
+        val seg = 16f
+        val gap = 4f
+        val start = 140f // links unten, Zone 1 zuerst
         for (i in 0 until 5) {
             val on = zone == i + 1
             val sw = if (on) w * 1.5f else w
             drawArc(
                 color = Brand.zones[i].copy(alpha = if (zone == 0 || on) 1f else 0.3f),
-                startAngle = start - (i + 1) * seg + gap / 2,
+                startAngle = start + i * seg + gap / 2,
                 sweepAngle = seg - gap,
                 useCenter = false,
                 topLeft = Offset(inset, inset),

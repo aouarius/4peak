@@ -18,6 +18,7 @@ import androidx.wear.compose.material.Icon
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,9 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.ambient.AmbientLifecycleObserver
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Chip
@@ -505,8 +504,8 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private fun PlanList() {
         val p = plan
         val open = p?.sessions?.filter { it.date !in doneDates }.orEmpty()
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
-            item { Logo(30.dp) }
+        EdgeList(null, onClick = {}, top = if (open.isEmpty()) 60.dp else 28.dp) {
+            item { Logo(26.dp) }
             if (open.isEmpty()) {
                 item {
                     Text(
@@ -529,7 +528,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                         )
                         Text(s.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.size(10.dp))
-                        GradButton(60.dp, onClick = { startRun(s) }) {
+                        GradButton(66.dp, onClick = { startRun(s) }) {
                             Icon(painterResource(R.drawable.ic_play), contentDescription = "Training starten", tint = Color.White, modifier = Modifier.size(30.dp))
                         }
                     }
@@ -602,7 +601,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             val focus = remember { FocusRequester() }
             val scope = rememberCoroutineScope()
             LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-            // Pulszone als Bogen unten am Rand (wie Samsung Health)
+            // Pulszone als Bogen am linken Rand
             val hr by WorkoutService.hr.collectAsState()
             if (hr > 0) ZoneArc(hrZone(hr, plan))
             Column(
@@ -622,7 +621,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     }
                     .focusRequester(focus)
                     .focusable()
-                    .padding(start = 16.dp, end = 16.dp, top = if (small) 24.dp else 28.dp, bottom = if (small) 12.dp else 16.dp),
+                    .padding(start = 14.dp, end = 14.dp, top = if (small) 23.dp else 26.dp, bottom = 52.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 HeartRateLine()
@@ -635,18 +634,25 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp).clickable(enabled = r.index < r.items.size - 1) { r.picking = true },
+                    // Lange Namen laufen durch statt abgeschnitten zu werden
+                    modifier = Modifier.padding(horizontal = 18.dp).basicMarquee().clickable(enabled = r.index < r.items.size - 1) { r.picking = true },
                 )
-                Spacer(Modifier.size(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (r.inWarmSet) {
-                        SetDots(r.warmIdx, it.warmSets.size, warm = true)
-                        Text("  Aufwärmen", fontSize = 12.sp, color = Brand.Soft, fontWeight = FontWeight.Bold)
-                    } else {
-                        SetDots(r.setNo - 1, it.sets)
-                        Text("  Ziel ${it.reps}", fontSize = 12.sp, color = Brand.Muted)
-                    }
+                Spacer(Modifier.size(2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                RoundButton(if (small) 32.dp else 36.dp, "‹", enabled = r.index > 0) { r.prev() }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                if (!it.timed) {
+                    if (r.inWarmSet) SetDots(r.warmIdx, it.warmSets.size, warm = true) else SetDots(r.setNo - 1, it.sets)
+                    Spacer(Modifier.size(3.dp))
+                    val seen = counts && counted >= 2
+                    Text(
+                        if (seen) "⟲ $counted gezählt" else if (r.inWarmSet) "Aufwärmen" else "Satz ${r.setNo} · Ziel ${it.reps}",
+                        fontSize = 12.sp, color = if (seen || r.inWarmSet) Brand.Soft else Brand.Muted, maxLines = 1,
+                    )
                 }
                 if (it.timed) {
                     // Stoppuhr: läuft bis zum zweiten Tippen, vibriert beim Erreichen des Ziels
@@ -661,8 +667,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                         }
                     }
                     val sec = if (r.holdStart > 0) ((now - r.holdStart) / 1000).toInt().coerceAtLeast(0) else 0
-                    Spacer(Modifier.size(3.dp))
-                    Pill(if (r.holdStart > 0) "■ $sec s / $goal s" else "▶ Stoppuhr", primary = r.holdStart > 0) {
+                    Pill(if (r.holdStart > 0) "■ $sec / $goal s" else "▶ Stoppuhr", primary = r.holdStart > 0) {
                         if (r.holdStart == 0L) { r.holdStart = System.currentTimeMillis(); now = r.holdStart; tick() }
                         else {
                             val done = ((System.currentTimeMillis() - r.holdStart) / 1000).toInt().coerceIn(1, maxR)
@@ -672,34 +677,26 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                         }
                     }
                 }
+                }
+                RoundButton(if (small) 32.dp else 36.dp, "›") { r.next() }
+                }
                 Row(
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 3.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PickerBox(if (it.bodyweight || it.timed) "+ kg" else "kg", wState, active == 0, small, { active = 0; runCatching { focus.requestFocus() } }) { i -> formatKg(i * step) }
                     PickerBox(if (it.timed) (if (it.unilateral) "Sek./Seite" else "Sek.") else if (it.unilateral) "Wdh./Seite" else "Wdh.", rState, active == 1, small, { active = 1; runCatching { focus.requestFocus() } }) { i -> i.toString() }
                 }
-                if (counts) Text(
-                    if (counted >= 2) "⟲ $counted gezählt" + (if (manual) " · geändert" else "") else "⟲ zählt mit",
-                    fontSize = 11.sp,
-                    color = Brand.Soft,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RoundButton(if (small) 34.dp else 38.dp, "‹", enabled = r.index > 0) { r.prev() }
-                    GradButton(if (small) 50.dp else 56.dp, onClick = {
-                        r.holdStart = 0
-                        r.weight = wState.selectedOption * step
-                        r.reps = rState.selectedOption
-                        val ar = if (r.inWarmSet) 0 else Motion.finishSet(this@WatchActivity, it.id, r.reps, r.weight)
-                        r.logSet(ar, if (ar > 0) Motion.lastTempo else 0.0, if (ar > 0) Motion.lastSlow else 0, WorkoutService.hr.value)
-                        tick()
-                    }) { Text("✓", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White) }
-                    RoundButton(if (small) 34.dp else 38.dp, "›") { r.next() }
+            }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                EdgeButton(if (r.inWarmSet) "✓ Aufwärmsatz" else if (it.timed || it.sets < 2) "✓ Speichern" else "✓ Satz ${r.setNo}", height = 48.dp) {
+                    r.holdStart = 0
+                    r.weight = wState.selectedOption * step
+                    r.reps = rState.selectedOption
+                    val ar = if (r.inWarmSet) 0 else Motion.finishSet(this@WatchActivity, it.id, r.reps, r.weight)
+                    r.logSet(ar, if (ar > 0) Motion.lastTempo else 0.0, if (ar > 0) Motion.lastSlow else 0, WorkoutService.hr.value)
+                    tick()
                 }
             }
         }
@@ -729,7 +726,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 onSelected = onSelect,
                 gradientRatio = 0.3f,
                 gradientColor = if (selected) Brand.TileHi else Brand.Tile,
-                modifier = Modifier.size(width = if (small) 64.dp else 74.dp, height = if (small) 58.dp else 70.dp),
+                modifier = Modifier.size(width = if (small) 68.dp else 76.dp, height = if (small) 54.dp else 60.dp),
             ) { i ->
                 Text(text(i), fontSize = if (small) 24.sp else 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
@@ -738,18 +735,10 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
 
     @Composable
     private fun CardioScreen(r: Run, it: Item) {
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
+        EdgeList("✓ Erledigt", onClick = { r.logCardio(); tick() }, top = 44.dp) {
             item { HeartRateLine() }
             item { Text(it.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
             item { Text(it.text.ifEmpty { "Ausdauer" }, textAlign = TextAlign.Center, fontSize = 14.sp, color = Brand.Muted) }
-            item {
-                Chip(
-                    onClick = { r.logCardio() },
-                    label = { Text("Erledigt") },
-                    colors = gradChip(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
             if (r.index < r.items.size - 1) item {
                 CompactChip(
                     onClick = { r.picking = true },
@@ -777,7 +766,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     /** Reihenfolge ändern: eine spätere Übung vorziehen oder die aktuelle ans Ende schieben. */
     @Composable
     private fun OrderScreen(r: Run) {
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
+        EdgeList(null, onClick = {}) {
             item { Text("Was machst du jetzt?", fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
             for (j in r.index + 1 until r.items.size) {
                 val x = r.items[j]
@@ -828,7 +817,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         val left = ((r.restUntil - now + 999) / 1000).coerceAtLeast(0)
         if (r.restUntil > 0 && r.restLen > 0) EdgeProgress((r.restUntil - now).toFloat() / r.restLen)
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 24.dp, bottom = 18.dp, start = 22.dp, end = 22.dp),
+            modifier = Modifier.fillMaxSize().padding(top = 24.dp, bottom = 58.dp, start = 22.dp, end = 22.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -847,19 +836,18 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             )
             Text(if (it.cardio) "Ausdauer" else "${it.sets} × ${it.reps}" + if (it.weight > 0) " · ${formatKg(it.weight)} kg" else "", fontSize = 12.sp, color = Brand.Muted)
             Spacer(Modifier.size(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (r.openCount > 1) RoundButton(40.dp, "⇅") { r.picking = true }
-                GradButton(56.dp, onClick = { r.go(); tick() }) {
-                    Icon(painterResource(R.drawable.ic_play), contentDescription = "Los", tint = Color.White, modifier = Modifier.size(28.dp))
-                }
-                if (r.restUntil > 0) RoundButton(40.dp, "+30") { r.restUntil += 30_000; r.restLen += 30_000 }
-            }
-            Text(
-                "Training beenden",
-                fontSize = 12.sp,
-                color = Brand.Muted,
-                modifier = Modifier.padding(top = 6.dp).clickable { r.end() },
-            )
+            SideActions(r)
+        }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { EdgeButton("Los", height = 54.dp, inset = 13.dp) { r.go(); tick() } }
+    }
+
+    /** Nebenaktionen während der Pause: tauschen, verlängern, beenden */
+    @Composable
+    private fun SideActions(r: Run) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (r.index < r.items.size - 1) RoundButton(38.dp, "⇅") { r.picking = true }
+            if (r.restUntil > 0) RoundButton(38.dp, "+30", font = 13) { r.restUntil += 30_000; r.restLen += 30_000 }
+            RoundButton(38.dp, "■", font = 14) { r.end() }
         }
     }
 
@@ -882,40 +870,28 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         // Der Ring am Rand läuft mit der Pause ab
         if (r.restLen > 0) EdgeProgress((r.restUntil - now).toFloat() / r.restLen)
         Column(
-            modifier = Modifier.fillMaxSize().padding(top = 20.dp, bottom = 22.dp, start = 24.dp, end = 24.dp),
+            modifier = Modifier.fillMaxSize().padding(top = 22.dp, bottom = 58.dp, start = 24.dp, end = 24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("%d:%02d".format(left / 60, left % 60), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 42.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Tile("Puls", if (hr > 0) "$hr" else "–", Modifier.weight(1f), valueColor = if (hr > 0) zoneColor(hrZone(hr, plan)) else Color.White, big = false)
-                Tile("Kalorien", "$kcal", Modifier.weight(1f), big = false)
+            Text("%d:%02d".format(left / 60, left % 60), fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 46.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (hr > 0) { HeartIcon(zoneColor(hrZone(hr, plan)), 14.dp); Text(" $hr", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+                if (kcal > 0) Text((if (hr > 0) "   " else "") + "$kcal kcal", fontSize = 14.sp, color = Brand.Muted)
             }
             val sum by Motion.lastSummary.collectAsState()
-            sum?.let { Text(it, fontSize = 11.sp, color = Brand.Soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)) }
+            sum?.let { Text(it, fontSize = 12.sp, color = Brand.Soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp)) }
             r.item?.let {
                 Text(
-                    (if (r.setNo > 1) "Nächster: Satz ${r.setNo} von ${it.sets}" else "Nächste: ${it.name}") + if (r.index < r.items.size - 1) " ⇅" else "",
-                    fontSize = 11.sp,
-                    color = Brand.Muted,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = if (sum == null) 4.dp else 0.dp).clickable(enabled = r.index < r.items.size - 1) { r.picking = true },
+                    if (r.setNo > 1) "Gleich: Satz ${r.setNo} von ${it.sets}" else "Gleich: ${it.name}",
+                    fontSize = 13.sp, color = Brand.Muted, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            Spacer(Modifier.size(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("+30 s") { r.restUntil += 30_000; r.restLen += 30_000 }
-                Pill("Weiter", primary = true) { r.restUntil = 0 }
-            }
-            Text(
-                "Training beenden",
-                fontSize = 12.sp,
-                color = Brand.Muted,
-                modifier = Modifier.padding(top = 4.dp).clickable { r.end() },
-            )
+            Spacer(Modifier.size(7.dp))
+            SideActions(r)
         }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { EdgeButton("Weiter", height = 54.dp, inset = 13.dp) { r.restUntil = 0; tick() } }
     }
 
     @Composable
@@ -923,11 +899,19 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
         var sending by remember { mutableStateOf(false) }
         var sure by remember { mutableStateOf(false) }
         val minutes = ((System.currentTimeMillis() - r.startedAt) / 60_000).coerceAtLeast(1)
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
-            item { Logo(22.dp) }
-            item { Text("Geschafft!", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+        val save = {
+            if (!sending) {
+                sending = true
+                lifecycleScope.launch {
+                    sendRun(r)
+                    closeRun()
+                }
+            }
+        }
+        EdgeList(if (r.logs.isEmpty()) null else if (sending) "Speichert …" else "Speichern", onClick = { save() }, top = 38.dp) {
+            item { Text(if (r.logs.isEmpty()) "Noch kein Satz" else "Geschafft!", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White) }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
                     Tile("Sätze", "${r.setCount}", Modifier.weight(1f))
                     Tile("Minuten", "$minutes", Modifier.weight(1f))
                     if (WorkoutService.kcal.value > 0) Tile("kcal", "${WorkoutService.kcal.value}", Modifier.weight(1f))
@@ -939,24 +923,9 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     Text(" max. ${WorkoutService.hrMax}  ·  Ø ${WorkoutService.hrAvg}", fontSize = 12.sp, color = Brand.Muted)
                 }
             }
-            if (r.logs.isNotEmpty()) {
-                item {
-                    Chip(
-                        onClick = {
-                            if (!sending) {
-                                sending = true
-                                lifecycleScope.launch {
-                                    sendRun(r)
-                                    closeRun()
-                                }
-                            }
-                        },
-                        label = { Text(if (sending) "Wird gespeichert …" else "Speichern", fontWeight = FontWeight.Bold) },
-                        secondaryLabel = { Text("Geht ans Handy") },
-                        colors = gradChip(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+            // Aus Versehen beendet: zurück ins Training
+            if (r.openCount > 0) item {
+                CompactChip(onClick = { if (r.back()) tick() }, label = { Text("Weiter trainieren") }, colors = ChipDefaults.secondaryChipColors())
             }
             item {
                 CompactChip(
@@ -980,24 +949,10 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     /** Hinweis: Puls zeigt, dass du warm bist. Weiter oder noch aufwärmen. */
     @Composable
     private fun WarmReadyScreen(r: Run) {
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
+        EdgeList("Zum Training", onClick = { r.endWarmup(skip = false); tick() }, top = 40.dp) {
             item { Text("Aufgewärmt ✓", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Brand.Soft) }
-            item {
-                Text(
-                    "Dein Puls liegt seit 2 Minuten im Aufwärmbereich. Mit dem Training beginnen?",
-                    style = MaterialTheme.typography.body2,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            item { Text("Dein Puls ist seit 2 Minuten im Aufwärmbereich.", fontSize = 14.sp, textAlign = TextAlign.Center) }
             item { HeartRateLine() }
-            item {
-                Chip(
-                    onClick = { r.endWarmup(skip = false); tick() },
-                    label = { Text("Weiter zum Training") },
-                    colors = gradChip(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
             item { CompactChip(onClick = { r.warmReadyNo = true }, label = { Text("Noch aufwärmen") }, colors = ChipDefaults.secondaryChipColors()) }
         }
     }
@@ -1018,7 +973,8 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 now = System.currentTimeMillis()
             }
         }
-        ScalingLazyColumn(modifier = Modifier.fillMaxSize(), state = rememberScalingLazyListState()) {
+        // Ein Knopf für den nächsten Schritt: erst Timer starten, danach zum Training
+        EdgeList(if (r.warmStart == 0L) "Timer starten" else "Fertig", onClick = { if (r.warmStart == 0L) r.startWarmTimer() else r.endWarmup(skip = false); tick() }) {
             item { Text("Aufwärmen", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             item {
                 val bpm by WorkoutService.hr.collectAsState()
@@ -1045,7 +1001,8 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             }
             item {
                 if (r.warmUntil > 0) CompactChip(onClick = { r.warmUntil += 60_000 }, label = { Text("+1 min") }, colors = ChipDefaults.secondaryChipColors())
-                else Chip(onClick = { r.startWarmTimer() }, label = { Text(if (r.warmStart == 0L) "Timer starten" else "Timer neu starten") }, colors = gradChip(), modifier = Modifier.fillMaxWidth())
+                else if (r.warmStart > 0L) CompactChip(onClick = { r.startWarmTimer() }, label = { Text("Timer neu starten") }, colors = ChipDefaults.secondaryChipColors())
+                else CompactChip(onClick = { r.endWarmup(skip = true) }, label = { Text("Überspringen") }, colors = ChipDefaults.secondaryChipColors())
             }
             for (t in w.types) {
                 val on = t.key in r.warmOn
@@ -1064,8 +1021,6 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                     }
                 }
             }
-            item { Chip(onClick = { r.endWarmup(skip = false); tick() }, label = { Text("Fertig, los geht's") }, colors = gradChip(), modifier = Modifier.fillMaxWidth()) }
-            item { CompactChip(onClick = { r.endWarmup(skip = true) }, label = { Text("Überspringen") }, colors = ChipDefaults.secondaryChipColors()) }
         }
     }
 
