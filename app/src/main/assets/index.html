@@ -1964,7 +1964,7 @@ function coachTips(){
     else if(bw.length>=2&&daysAgo(bw[0].d)-daysAgo(last.d)>=14){
       const wk=(daysAgo(bw[0].d)-daysAgo(last.d))/7, pct=(last.v-bw[0].v)/bw[0].v*100/wk, step=(c.kcalAdj||0);
       let adj=0, why="";
-      if(p.goal==="hyper"&&pct<0.1){adj=150; why=`Dein Gewicht steigt kaum (${fmt(pct,2)} % pro Woche). Für Muskelaufbau sind etwa 0,25–0,5 % sinnvoll.`}
+      if(p.goal==="hyper"&&pct<0.1){adj=150; why=`Dein Gewicht ${pct<-.05?"sinkt":"steigt kaum"} (${fmt(pct,2)} % pro Woche). Für Muskelaufbau sind etwa 0,25–0,5 % sinnvoll.`}
       if(p.goal==="hyper"&&pct>0.75){adj=-150; why=`Dein Gewicht steigt schnell (${fmt(pct,2)} % pro Woche). Über etwa 0,5 % kommt vor allem Fett dazu.`}
       if(p.goal==="fett"&&pct>-0.25){adj=-150; why=`Dein Gewicht sinkt kaum (${fmt(pct,2)} % pro Woche). Ziel sind etwa 0,5–1 % pro Woche.`}
       if(p.goal==="fett"&&pct<-1.2){adj=150; why=`Du nimmst schnell ab (${fmt(pct,2)} % pro Woche). Schneller als etwa 1 % kostet oft Muskeln.`}
