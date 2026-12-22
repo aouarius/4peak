@@ -529,7 +529,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                         )
                         Text(s.name, fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         // Platz für den Gipfel
-                        Spacer(Modifier.size(if (open.size > 1) 76.dp else 20.dp))
+                        Spacer(Modifier.size(if (open.size > 1) 98.dp else 20.dp))
                     }
                 }
             }

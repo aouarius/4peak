@@ -110,8 +110,8 @@ class FoodReplyReceiver : BroadcastReceiver() {
         else if (!text.isNullOrEmpty()) FoodInbox.add(ctx, day, hour, text)
         // Die Benachrichtigung muss sich melden, sonst dreht sich beim Antworten endlos der Ladekreis
         Reminders.notify(
-            ctx, id, "Eingetragen",
-            if (intent.action == USUAL) "Wie immer. 4Peak rechnet es beim nächsten Öffnen ein." else text.orEmpty().ifEmpty { "Nichts eingegeben." },
+            ctx, id, if (intent.action == USUAL || !text.isNullOrEmpty()) "Notiert" else "Nichts notiert",
+            if (intent.action == USUAL) "Wie immer. 4Peak rechnet es beim nächsten Öffnen ein." else text.orEmpty().ifEmpty { "Die Antwort war leer." },
             Reminders.openApp(ctx, null, 3),
         ) { it.setOnlyAlertOnce(true).setTimeoutAfter(6000) }
         if (MainActivity.visible) MainActivity.current?.get()?.deliverInbox()
