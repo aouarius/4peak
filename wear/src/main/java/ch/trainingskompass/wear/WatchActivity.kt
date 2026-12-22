@@ -875,12 +875,13 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("%d:%02d".format(left / 60, left % 60), fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 46.sp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Mit Vorschlag des Satz-Coachs weicht der Puls, sonst wird es auf 40 mm zu eng
+            val tip = r.advice
+            if (tip == null) Row(verticalAlignment = Alignment.CenterVertically) {
                 if (hr > 0) { HeartIcon(zoneColor(hrZone(hr, plan)), 14.dp); Text(" $hr", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
                 if (kcal > 0) Text((if (hr > 0) "   " else "") + "$kcal kcal", fontSize = 14.sp, color = Brand.Muted)
             }
             val sum by Motion.lastSummary.collectAsState()
-val tip = r.advice
             // Satz-Coach: ein Tipp übernimmt das Gewicht für den nächsten Satz
             if (tip != null) {
                 Spacer(Modifier.size(4.dp))
