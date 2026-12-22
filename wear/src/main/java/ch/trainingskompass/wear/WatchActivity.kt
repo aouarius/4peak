@@ -880,18 +880,11 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
                 if (kcal > 0) Text((if (hr > 0) "   " else "") + "$kcal kcal", fontSize = 14.sp, color = Brand.Muted)
             }
             val sum by Motion.lastSummary.collectAsState()
-            sum?.let { Text(it, fontSize = 12.sp, color = Brand.Soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp)) }
-            r.item?.let {
-                Text(
-                    if (r.setNo > 1) "Gleich: Satz ${r.setNo} von ${it.sets}" else "Gleich: ${it.name}",
-                    fontSize = 13.sp, color = Brand.Muted, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
+            sum?.let { Text(it, fontSize = 12.sp, color = Brand.Soft, maxLines = 1, modifier = Modifier.padding(top = 3.dp).basicMarquee()) }
             Spacer(Modifier.size(7.dp))
             SideActions(r)
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { EdgeButton("Weiter", height = 54.dp, inset = 13.dp) { r.restUntil = 0; tick() } }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { EdgeButton(if (r.inWarmSet) "Weiter" else "Weiter: Satz ${r.setNo}", height = 54.dp, inset = 13.dp) { r.restUntil = 0; tick() } }
     }
 
     @Composable

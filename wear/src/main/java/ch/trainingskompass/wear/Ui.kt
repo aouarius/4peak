@@ -130,7 +130,7 @@ fun EdgeButton(label: String, modifier: Modifier = Modifier, height: Dp = 50.dp,
     ) {
         Text(
             label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 48.dp, end = 48.dp, bottom = 6.dp + inset / 2),
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 42.dp, end = 42.dp, bottom = 6.dp + inset / 2),
         )
     }
 }
@@ -201,9 +201,9 @@ fun ZoneArc(zone: Int) {
     Canvas(Modifier.fillMaxSize().padding(4.dp)) {
         val w = 5.dp.toPx()
         val inset = w
-        val seg = 16f
-        val gap = 4f
-        val start = 140f // links unten, Zone 1 zuerst
+        val seg = 11.5f
+        val gap = 3.5f
+        val start = 137f // links unten, Zone 1 zuerst
         for (i in 0 until 5) {
             val on = zone == i + 1
             val sw = if (on) w * 1.5f else w
